@@ -67,6 +67,7 @@
 %rename( __EvaluateAtPhysicalPoint__ ) itk::simple::Image::EvaluateAtPhysicalPoint;
 
 %pythoncode %{
+   import collections.abc
    import operator
    import sys
    from collections import namedtuple
@@ -616,17 +617,58 @@
 
         # set/get pixel methods
 
+        _RESERVED_SPATIAL_KEYS = (
+            'origin', 'spacing', 'direction',
+            'origin_xyz', 'spacing_xyz', 'direction_xyz', 'index_xyz', 'size_xyz',
+            'origin_zyx', 'spacing_zyx', 'direction_zyx', 'index_zyx', 'size_zyx' )
+
+        @staticmethod
+        def _flatten_spatial_value( value, length, key ):
+            """Return value as a flat list of length numbers.
+
+            A direction also accepts a square matrix, one sequence for each
+            row. A wrong length or mixed nesting raises ValueError; a string,
+            set, mapping, or scalar raises TypeError.
+            """
+            def is_sequence( v ):
+              if isinstance(v, (str, bytes, collections.abc.Set, collections.abc.Mapping)):
+                raise TypeError(f"'{key}' requires a sequence of numbers")
+              try:
+                iter(v)
+              except TypeError:
+                return False
+              return True
+
+            if not is_sequence(value):
+              raise TypeError(f"'{key}' requires a sequence of numbers")
+            elements = list(value)
+            nested = [is_sequence(e) for e in elements]
+            if not any(nested):
+              flat = elements
+            else:
+              side = round(length ** 0.5)
+              rows = [list(e) for e in elements] if all(nested) else []
+              if not (key.startswith('direction') and len(rows) == side
+                      and all(len(row) == side for row in rows)):
+                raise ValueError(
+                  f"'{key}' requires {length} numbers"
+                  + (f" or a {side}x{side} matrix" if key.startswith('direction') else ""))
+              flat = [v for row in rows for v in row]
+            if len(flat) != length:
+              raise ValueError(f"'{key}' requires {length} values, got {len(flat)}")
+            return flat
+
         def __delitem__( self, key ):
             """Remove an item from the meta-data dictionary.
 
-            It is an exception to delete the "origin", "spacing" and "direction" reserved keys.
+            It is an exception to delete the reserved spatial keys.
 
-            If the key does not exist in the dictionary no action or exception occours.
+            If the key does not exist in the dictionary no action or exception occurs.
             """
             if not isinstance(key, str):
               raise TypeError("MetaData dictionary key must be str")
-            if key in [ 'origin', 'spacing', 'direction' ]:
-              raise KeyError(f"'{key} is read-only")
+            if key in self._RESERVED_SPATIAL_KEYS:
+              raise KeyError(f"'{key}' is read-only")
             return self.EraseMetaData( key )
 
 
@@ -635,7 +677,7 @@
             """
             if not isinstance(key, str):
               raise TypeError("MetaData dictionary key must be str")
-            return key in [ 'origin', 'spacing', 'direction' ] or self.HasMetaDataKey( key )
+            return key in self._RESERVED_SPATIAL_KEYS or self.HasMetaDataKey( key )
 
         def _expand_ellipsis(self, idx):
             """Expand "..." in idx with slice(None) to fill to dimension."""
@@ -679,23 +721,53 @@
 
             If indexing with a string, then the metadata dictionary
             queried with the index as the key. If the metadata dictionary
-            does not contain the key, a KeyError will occour.
+            does not contain the key, a KeyError will occur.
+
+            The 'origin', 'spacing', and 'direction' keys return the same
+            tuples as GetOrigin, GetSpacing, and GetDirection, in (x, y, z)
+            order.
+
+            Code that supports both SimpleITK and itk.Image can use the
+            order-explicit keys, which mean the same in both toolkits:
+            itk.Image returns the 'origin', 'spacing', and 'direction' keys
+            in (z, y, x) order. The 'origin_xyz', 'spacing_xyz',
+            'direction_xyz', 'index_xyz', and 'size_xyz' keys are in
+            (x, y, z) order, and the '_zyx' forms are in NumPy (z, y, x)
+            order. They are NumPy arrays, the direction a square matrix, and
+            reading them raises ImportError when NumPy is not installed.
+
+            A meta-data item stored under one of these names is not
+            reachable with this operator; use GetMetaData.
             """
 
             if isinstance(idx, str):
-              if idx == 'origin':
-                return self.GetOrigin()
-              elif idx == 'spacing':
-                return self.GetSpacing()
-              elif idx == 'direction':
-                return self.GetDirection()
-              else:
+              xyz_getters = {
+                'origin_xyz': self.GetOrigin,
+                'spacing_xyz': self.GetSpacing,
+                'direction_xyz': self.GetDirection,
+                'size_xyz': self.GetSize,
+                'index_xyz': lambda: (0,) * self.GetDimension() }
+              if idx[-4:] in ('_xyz', '_zyx') and idx[:-4] + '_xyz' in xyz_getters:
+                value = xyz_getters[idx[:-4] + '_xyz']()
+                dim = self.GetDimension()
                 try:
-                  return self.GetMetaData(idx)
-                except RuntimeError as e:
-                    if not self.HasMetaDataKey( idx ):
-                      raise KeyError(f"\"{idx}\" not in meta-data dictionary")
-                    raise e
+                  import numpy as np
+                except ImportError:
+                  raise ImportError(
+                    f"NumPy is required to read '{idx}'; use GetOrigin, GetSpacing, "
+                    "GetDirection, or GetSize without NumPy") from None
+                value = np.asarray(value)
+                if idx.startswith('direction'):
+                  value = value.reshape(dim, dim)
+                return np.flip(value, axis=None) if idx.endswith('_zyx') else value
+              if idx in ('origin', 'spacing', 'direction'):
+                return xyz_getters[idx + '_xyz']()
+              try:
+                return self.GetMetaData(idx)
+              except RuntimeError as e:
+                  if not self.HasMetaDataKey( idx ):
+                    raise KeyError(f"\"{idx}\" not in meta-data dictionary")
+                  raise e
 
             if sys.version_info[0] < 3:
               def isint( i ):
@@ -810,19 +882,41 @@
             region defined by idx and rvalue's size must be compatible. The
             region defined by idx will collapse one sized idx dimensions when it
             does not match the rvalue image's size.
+
+            If idx is a string, a metadata item is set. The 'origin',
+            'spacing', and 'direction' keys set the image attribute, as
+            SetOrigin, SetSpacing, and SetDirection do.
+
+            The order-explicit keys described in __getitem__ accept a flat
+            sequence or NumPy array with exactly one value for each
+            dimension. The direction keys accept d*d values or a d by d
+            matrix for d dimensions. The size keys are read-only, and the
+            index keys accept only zeros.
             """
 
             if isinstance(idx, str):
-              if idx == 'origin':
-                return self.SetOrigin(rvalue)
-              elif idx == 'spacing':
-                return self.SetSpacing(rvalue)
-              elif idx == 'direction':
-                return self.SetDirection(rvalue)
-              else:
-                if not isinstance(rvalue, str):
-                  raise TypeError("metadata item must be a string")
-                return self.SetMetaData(idx, rvalue)
+              xyz_setters = {
+                'origin': self.SetOrigin,
+                'spacing': self.SetSpacing,
+                'direction': self.SetDirection }
+              if idx[-4:] in ('_xyz', '_zyx') and idx[:-4] in xyz_setters:
+                dim = self.GetDimension()
+                length = dim * dim if idx.startswith('direction') else dim
+                flat = [float(v) for v in self._flatten_spatial_value(rvalue, length, idx)]
+                if idx.endswith('_zyx'):
+                  flat.reverse()
+                return xyz_setters[idx[:-4]](flat)
+              if idx in ('size_xyz', 'size_zyx'):
+                raise KeyError(f"'{idx}' is read-only; Image size is fixed at construction")
+              if idx in ('index_xyz', 'index_zyx'):
+                if any(v != 0 for v in self._flatten_spatial_value(rvalue, self.GetDimension(), idx)):
+                  raise ValueError("SimpleITK images always start at index 0")
+                return
+              if idx in xyz_setters:
+                return xyz_setters[idx](rvalue)
+              if not isinstance(rvalue, str):
+                raise TypeError("metadata item must be a string")
+              return self.SetMetaData(idx, rvalue)
 
             if isinstance(idx, Image):
                return self.__imasked_assign(idx, rvalue)

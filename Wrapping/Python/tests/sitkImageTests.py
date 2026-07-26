@@ -17,6 +17,7 @@
 # ==========================================================================*/
 
 import operator
+import warnings
 import numpy as np
 import pytest
 import SimpleITK as sitk
@@ -93,6 +94,144 @@ def test_get_item_metadata():
 
     with pytest.raises(KeyError):
         img["does_not_exit"]
+
+
+def test_spatial_key_protocol():
+    """Test order-explicit spatial keys (ITK issue #6706)"""
+    img = sitk.Image([10, 9, 11], sitk.sitkFloat32)
+    img.SetSpacing([0.3, 0.1, 0.2])
+    img.SetOrigin([-3.0, -2.0, -1.0])
+    direction = (0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0)
+    img.SetDirection(direction)
+    matrix = np.array(direction).reshape(3, 3)
+
+    np.testing.assert_array_equal(img["spacing_xyz"], (0.3, 0.1, 0.2))
+    np.testing.assert_array_equal(img["origin_xyz"], (-3.0, -2.0, -1.0))
+    np.testing.assert_array_equal(img["direction_xyz"], matrix)
+    np.testing.assert_array_equal(img["size_xyz"], (10, 9, 11))
+    np.testing.assert_array_equal(img["index_xyz"], (0, 0, 0))
+
+    np.testing.assert_array_equal(img["spacing_zyx"], (0.2, 0.1, 0.3))
+    np.testing.assert_array_equal(img["origin_zyx"], (-1.0, -2.0, -3.0))
+    np.testing.assert_array_equal(img["direction_zyx"], matrix[::-1, ::-1])
+    np.testing.assert_array_equal(img["size_zyx"], (11, 9, 10))
+    np.testing.assert_array_equal(img["index_zyx"], (0, 0, 0))
+
+    assert img["direction_xyz"].shape == (3, 3)
+    assert img["direction_zyx"].shape == (3, 3)
+    assert isinstance(img["origin_xyz"], np.ndarray)
+    assert np.issubdtype(img["size_zyx"].dtype, np.integer)
+
+    img["spacing_zyx"] = (0.6, 0.5, 0.4)
+    assert img.GetSpacing() == (0.4, 0.5, 0.6)
+    img["origin_xyz"] = np.array([1.0, 2.0, 3.0])
+    assert img.GetOrigin() == (1.0, 2.0, 3.0)
+
+    # Flat sequences, nested sequences, and arrays set the same direction.
+    for value in (
+        tuple(reversed(direction)),
+        matrix[::-1, ::-1],
+        matrix[::-1, ::-1].tolist(),
+    ):
+        img.SetDirection((1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0))
+        img["direction_zyx"] = value
+        assert img.GetDirection() == direction
+    img["direction_xyz"] = img["direction_xyz"]
+    assert img.GetDirection() == direction
+    img["direction_zyx"] = img["direction_zyx"]
+    assert img.GetDirection() == direction
+
+    with pytest.raises(ValueError):
+        img["spacing_zyx"] = (0.6, 0.5)
+    with pytest.raises(ValueError):
+        img["direction_xyz"] = (1.0, 0.0, 0.0, 1.0)
+    with pytest.raises(TypeError):
+        img["spacing_xyz"] = "123"
+    with pytest.raises(TypeError):
+        img["spacing_xyz"] = ["1.5", "2", "3"]
+    with pytest.raises(TypeError):
+        img["spacing_xyz"] = 1.0
+    with pytest.raises(TypeError):
+        img["spacing_xyz"] = {1.0, 2.0, 3.0}
+    with pytest.raises(TypeError):
+        img["spacing_xyz"] = {1: 0, 2: 0, 3: 0}
+    # nesting is only a square direction matrix, never a ragged or flat-origin list
+    for key, value in (
+        ("origin_xyz", [[1.0, 2.0], [3.0]]),
+        ("origin_xyz", [[1.0, 2.0, 3.0]]),
+        ("direction_xyz", [[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]]),
+        ("direction_xyz", np.zeros((9, 1))),
+        ("direction_xyz", [[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]]),
+        ("direction_xyz", [1.0, [0.0, 0.0], 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]),
+    ):
+        with pytest.raises(ValueError):
+            img[key] = value
+
+    with pytest.raises(KeyError):
+        img["size_xyz"] = (2, 2, 2)
+    with pytest.raises(ValueError):
+        img["index_zyx"] = (1, 0, 0)
+    with pytest.raises(ValueError):
+        img["index_xyz"] = (0.5, 0, 0)
+    with pytest.raises(ValueError):
+        img["index_xyz"] = (0, 0)
+    img["index_xyz"] = (0, 0, 0)
+
+    for key in ("spacing_xyz", "index_zyx"):
+        assert key in img
+        with pytest.raises(KeyError):
+            del img[key]
+
+    # The bare keys keep their flat (x, y, z) tuples and do not warn.
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert img["origin"] == img.GetOrigin() == tuple(img["origin_xyz"])
+        assert img["spacing"] == img.GetSpacing() == tuple(img["spacing_xyz"])
+        assert img["direction"] == direction
+        img["spacing"] = img["spacing"]
+
+    # The 2D rotation [[0, 1], [-1, 0]] equals the transpose of its flip, so use a
+    # direction for which transposing and flipping give different matrices.
+    img2d = sitk.Image([4, 5], sitk.sitkUInt8)
+    img2d.SetDirection((1.0, 2.0, 3.0, 5.0))
+    np.testing.assert_array_equal(img2d["direction_xyz"], [[1.0, 2.0], [3.0, 5.0]])
+    np.testing.assert_array_equal(img2d["direction_zyx"], [[5.0, 3.0], [2.0, 1.0]])
+    np.testing.assert_array_equal(img2d["size_zyx"], (5, 4))
+    img2d["direction_zyx"] = [[5.0, 3.0], [2.0, 1.0]]
+    assert img2d.GetDirection() == (1.0, 2.0, 3.0, 5.0)
+    img2d["origin_zyx"] = (7.0, 6.0)
+    assert img2d.GetOrigin() == (6.0, 7.0)
+    with pytest.raises(ValueError):
+        img2d["spacing_xyz"] = (1.0, 1.0, 1.0)
+
+    # Dimensions other than 2 and 3 follow the same rules.
+    img4d = sitk.Image([2, 3, 4, 5], sitk.sitkUInt8)
+    img4d.SetSpacing((1.0, 2.0, 3.0, 4.0))
+    np.testing.assert_array_equal(img4d["spacing_zyx"], (4.0, 3.0, 2.0, 1.0))
+    np.testing.assert_array_equal(img4d["size_zyx"], (5, 4, 3, 2))
+    np.testing.assert_array_equal(img4d["direction_zyx"], np.eye(4))
+    img4d["spacing_zyx"] = (8.0, 6.0, 4.0, 2.0)
+    assert img4d.GetSpacing() == (2.0, 4.0, 6.0, 8.0)
+
+
+def test_spatial_key_protocol_without_numpy(monkeypatch):
+    """Without NumPy the order-explicit keys raise ImportError, the setters and
+    the bare keys keep working"""
+    monkeypatch.setitem(sys.modules, "numpy", None)
+
+    img = sitk.Image([10, 9, 11], sitk.sitkFloat32)
+    direction = (0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0)
+    img.SetDirection(direction)
+
+    for key in ("spacing_xyz", "origin_zyx", "direction_xyz", "size_zyx", "index_xyz"):
+        with pytest.raises(ImportError, match="NumPy is required"):
+            img[key]
+
+    img["spacing_zyx"] = (0.6, 0.5, 0.4)
+    assert img.GetSpacing() == (0.4, 0.5, 0.6)
+    img["direction_xyz"] = direction
+    assert img.GetDirection() == direction
+    assert img["spacing"] == (0.4, 0.5, 0.6)
 
 
 def test_setitem_metadata():
