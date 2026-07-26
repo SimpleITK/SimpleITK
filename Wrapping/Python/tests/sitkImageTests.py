@@ -75,6 +75,7 @@ def test_deepcopy():
     assert img.GetOrigin() != img_c.GetOrigin()
 
 
+@pytest.mark.filterwarnings("ignore::DeprecationWarning")
 def test_get_item_metadata():
     """Test the __getitem__ with a string to access meta-data dictionary"""
 
@@ -93,6 +94,123 @@ def test_get_item_metadata():
         img["does_not_exit"]
 
 
+def test_spatial_key_protocol():
+    """Test order-explicit spatial keys (ITK issue #6706)"""
+    import warnings
+
+    np = pytest.importorskip("numpy")
+
+    img = sitk.Image([10, 9, 11], sitk.sitkFloat32)
+    img.SetSpacing([0.3, 0.1, 0.2])
+    img.SetOrigin([-3.0, -2.0, -1.0])
+    direction = (0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0)
+    img.SetDirection(direction)
+    matrix = np.array(direction).reshape(3, 3)
+
+    np.testing.assert_array_equal(img["spacing_xyz"], (0.3, 0.1, 0.2))
+    np.testing.assert_array_equal(img["origin_xyz"], (-3.0, -2.0, -1.0))
+    np.testing.assert_array_equal(img["direction_xyz"], matrix)
+    np.testing.assert_array_equal(img["size_xyz"], (10, 9, 11))
+    np.testing.assert_array_equal(img["index_xyz"], (0, 0, 0))
+
+    np.testing.assert_array_equal(img["spacing_zyx"], (0.2, 0.1, 0.3))
+    np.testing.assert_array_equal(img["origin_zyx"], (-1.0, -2.0, -3.0))
+    np.testing.assert_array_equal(img["direction_zyx"], matrix[::-1, ::-1])
+    np.testing.assert_array_equal(img["size_zyx"], (11, 9, 10))
+    np.testing.assert_array_equal(img["index_zyx"], (0, 0, 0))
+
+    assert img["direction_xyz"].shape == (3, 3)
+    assert img["direction_zyx"].shape == (3, 3)
+    assert isinstance(img["origin_xyz"], np.ndarray)
+    assert np.issubdtype(img["size_zyx"].dtype, np.integer)
+
+    img["spacing_zyx"] = (0.6, 0.5, 0.4)
+    assert img.GetSpacing() == (0.4, 0.5, 0.6)
+    img["origin_xyz"] = np.array([1.0, 2.0, 3.0])
+    assert img.GetOrigin() == (1.0, 2.0, 3.0)
+
+    # Flat sequences, nested sequences, and arrays set the same direction.
+    for value in (
+        tuple(reversed(direction)),
+        matrix[::-1, ::-1],
+        matrix[::-1, ::-1].tolist(),
+    ):
+        img.SetDirection((1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0))
+        img["direction_zyx"] = value
+        assert img.GetDirection() == direction
+    img["direction_xyz"] = img["direction_xyz"]
+    assert img.GetDirection() == direction
+    img["direction_zyx"] = img["direction_zyx"]
+    assert img.GetDirection() == direction
+
+    with pytest.raises(ValueError):
+        img["spacing_zyx"] = (0.6, 0.5)
+    with pytest.raises(ValueError):
+        img["direction_xyz"] = (1.0, 0.0, 0.0, 1.0)
+    with pytest.raises(TypeError):
+        img["spacing_xyz"] = "123"
+
+    with pytest.raises(KeyError):
+        img["size_xyz"] = (2, 2, 2)
+    with pytest.raises(ValueError):
+        img["index_zyx"] = (1, 0, 0)
+    with pytest.raises(ValueError):
+        img["index_xyz"] = (0.5, 0, 0)
+    with pytest.raises(ValueError):
+        img["index_xyz"] = (0, 0)
+    img["index_xyz"] = (0, 0, 0)
+
+    for key in ("spacing_xyz", "index_zyx"):
+        assert key in img
+        with pytest.raises(KeyError):
+            del img[key]
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        assert img["spacing"] == tuple(img["spacing_xyz"])
+        assert img["direction"] == direction
+        img["spacing"] = img["spacing"]
+    deprecations = [w for w in caught if issubclass(w.category, DeprecationWarning)]
+    assert len(deprecations) == 4
+    assert "6706" in str(deprecations[0].message)
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        img["spacing_xyz"]
+        img["origin_zyx"]
+    assert not [w for w in caught if issubclass(w.category, DeprecationWarning)]
+
+    img2d = sitk.Image([4, 5], sitk.sitkUInt8)
+    img2d.SetDirection((0.0, 1.0, -1.0, 0.0))
+    np.testing.assert_array_equal(img2d["direction_xyz"], [[0.0, 1.0], [-1.0, 0.0]])
+    np.testing.assert_array_equal(img2d["direction_zyx"], [[0.0, -1.0], [1.0, 0.0]])
+    np.testing.assert_array_equal(img2d["size_zyx"], (5, 4))
+
+
+def test_spatial_key_protocol_without_numpy(monkeypatch):
+    """Without NumPy the order-explicit keys are tuples"""
+    import sys
+
+    monkeypatch.setitem(sys.modules, "numpy", None)
+
+    img = sitk.Image([10, 9, 11], sitk.sitkFloat32)
+    img.SetSpacing([0.3, 0.1, 0.2])
+    direction = (0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0)
+    img.SetDirection(direction)
+
+    assert img["spacing_xyz"] == (0.3, 0.1, 0.2)
+    assert img["spacing_zyx"] == (0.2, 0.1, 0.3)
+    assert img["size_zyx"] == (11, 9, 10)
+    assert img["direction_xyz"] == ((0.0, -1.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0))
+    assert img["direction_zyx"] == ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))
+
+    img["direction_zyx"] = img["direction_zyx"]
+    assert img.GetDirection() == direction
+    img["spacing_zyx"] = (0.6, 0.5, 0.4)
+    assert img.GetSpacing() == (0.4, 0.5, 0.6)
+
+
+@pytest.mark.filterwarnings("ignore::DeprecationWarning")
 def test_setitem_metadata():
     """Test the __setitem__ with a string to access meta-data dictionary"""
 
