@@ -28,4 +28,6 @@ if(USE_GOLD_LINKER)
   set(CMAKE_EXE_LINKER_FLAGS "-fuse-ld=gold ${CMAKE_EXE_LINKER_FLAGS}")
   set(CMAKE_MODULE_LINKER_FLAGS "-fuse-ld=gold ${CMAKE_MODULE_LINKER_FLAGS}")
   set(CMAKE_SHARED_LINKER_FLAGS "-fuse-ld=gold ${CMAKE_SHARED_LINKER_FLAGS}")
+  # Linker features were probed before the linker changed.
+  set(CMAKE_LINK_DEPENDS_USE_LINKER OFF)
 endif()

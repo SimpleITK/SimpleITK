@@ -26,6 +26,8 @@ if (NOT CMAKE_PROJECT_NAME STREQUAL "SimpleITK" )
      set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /bigobj")
   endif()
 
+  include(sitkDeadStrip)
+
   include(CTest)
 
   if (BUILD_TESTING)
