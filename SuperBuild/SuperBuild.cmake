@@ -166,6 +166,8 @@ endif()
 #-------------------------------------------------------------------------
 include(sitkCheckRequiredFlags)
 
+include(sitkDeadStrip)
+
 #------------------------------------------------------------------------------
 # BuildName used for dashboard reporting
 #------------------------------------------------------------------------------
@@ -438,8 +440,7 @@ foreach (_varName ${_varNames})
   endif()
 endforeach()
 
-
-list(APPEND SimpleITK_VARS ExternalData_OBJECT_STORES)
+list(APPEND SimpleITK_VARS ExternalData_OBJECT_STORES USE_GOLD_LINKER)
 
 VariableListToCache( SimpleITK_VARS  ep_simpleitk_cache )
 VariableListToArgs( SimpleITK_VARS  ep_simpleitk_args )
