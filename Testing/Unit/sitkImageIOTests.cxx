@@ -29,9 +29,12 @@
 #include <itkImageIOBase.h>
 #include <itkObjectFactoryBase.h>
 #include <itkCreateObjectFunction.h>
+#include <itkDataObject.h>
 #include <itkVersion.h>
 #include <itkExceptionObject.h>
+#include <itkMetaDataObject.h>
 
+#include <clocale>
 #include <cmath>
 #include <string>
 #include <itksys/SystemTools.hxx>
@@ -1319,22 +1322,71 @@ TEST(IO, ImageFileReader_Extract1)
 TEST(IO, NrrdNumericMetadata)
 {
   sitk::Image image(5, 4, 3, sitk::sitkUInt8);
-  image.SetMetaData("NRRD_thicknesses[1]", "8.5");
-  image.SetMetaData("NRRD_old min", "1.25");
-  image.SetMetaData("NRRD_old max", "9.75");
+  image.SetMetaData("NRRD_thicknesses[0]", "NaN");
+  image.SetMetaData("NRRD_thicknesses[1]", " +8.5e0\t");
+  itk::EncapsulateMetaData<double>(image.GetITKBase()->GetMetaDataDictionary(), "NRRD_thicknesses[2]", 6.25);
+  image.SetMetaData("NRRD_old min", "-1.25");
+  image.SetMetaData("NRRD_old max", "9.75e0");
   image.SetMetaData("test_string", "unchanged");
 
   const auto filename = dataFinder.GetOutputFile("NrrdNumericMetadata.nrrd");
   sitk::WriteImage(image, filename);
   const auto result = sitk::ReadImage(filename);
+  EXPECT_FALSE(result.HasMetaDataKey("NRRD_thicknesses[0]"));
   EXPECT_EQ("8.5", result.GetMetaData("NRRD_thicknesses[1]"));
-  EXPECT_EQ("1.25", result.GetMetaData("NRRD_old min"));
+  EXPECT_EQ("6.25", result.GetMetaData("NRRD_thicknesses[2]"));
+  EXPECT_EQ("-1.25", result.GetMetaData("NRRD_old min"));
   EXPECT_EQ("9.75", result.GetMetaData("NRRD_old max"));
   EXPECT_EQ("unchanged", result.GetMetaData("test_string"));
-  EXPECT_EQ("8.5", image.GetMetaData("NRRD_thicknesses[1]"));
+  EXPECT_EQ(" +8.5e0\t", image.GetMetaData("NRRD_thicknesses[1]"));
 
-  image.SetMetaData("NRRD_thicknesses[1]", "8.5 invalid");
-  EXPECT_ANY_THROW(sitk::WriteImage(image, filename));
+  for (const char * invalid : { "8.5 invalid", "8,5", "", "1e999" })
+  {
+    SCOPED_TRACE(invalid);
+    image.SetMetaData("NRRD_thicknesses[1]", invalid);
+    EXPECT_ANY_THROW(sitk::WriteImage(image, filename));
+  }
+
+  const auto metaImageFilename = dataFinder.GetOutputFile("NrrdNumericMetadata.mha");
+  sitk::WriteImage(image, metaImageFilename);
+  EXPECT_EQ("1e999", sitk::ReadImage(metaImageFilename).GetMetaData("NRRD_thicknesses[1]"));
+}
+
+
+TEST(IO, NrrdNumericMetadataCommaLocale)
+{
+  struct RestoreNumericLocale
+  {
+    const std::string previous = std::setlocale(LC_NUMERIC, nullptr);
+    ~RestoreNumericLocale() { std::setlocale(LC_NUMERIC, previous.c_str()); }
+  } restore;
+
+  const char * selected = nullptr;
+  for (const char * name : { "de_DE.UTF-8", "de_DE.utf8", "German_Germany.1252" })
+  {
+    selected = std::setlocale(LC_NUMERIC, name);
+    if (selected)
+    {
+      break;
+    }
+  }
+  if (!selected)
+  {
+    GTEST_SKIP() << "No German decimal-comma locale available.";
+  }
+  ASSERT_STREQ(",", std::localeconv()->decimal_point);
+  const std::string activeLocale = selected;
+
+  sitk::Image image(5, 4, 3, sitk::sitkUInt8);
+  image.SetMetaData("NRRD_thicknesses[1]", "8.5");
+  image.SetMetaData("NRRD_old min", "-2.25e1");
+
+  const auto filename = dataFinder.GetOutputFile("NrrdNumericMetadataCommaLocale.nrrd");
+  sitk::WriteImage(image, filename);
+  const auto result = sitk::ReadImage(filename);
+  EXPECT_EQ("8.5", result.GetMetaData("NRRD_thicknesses[1]"));
+  EXPECT_EQ("-22.5", result.GetMetaData("NRRD_old min"));
+  EXPECT_EQ(activeLocale, std::setlocale(LC_NUMERIC, nullptr));
 }
 
 TEST(IO, ImageFileReader_Extract2)

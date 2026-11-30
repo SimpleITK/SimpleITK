@@ -25,10 +25,16 @@
 #include <itkGDCMImageIO.h>
 #include <itkMetaDataObject.h>
 
+#include <cerrno>
+#include <cstdlib>
+#include <locale.h>
 #include <memory>
 #include <regex>
-#include <stdexcept>
 #include <string_view>
+
+#if defined(__APPLE__)
+#  include <xlocale.h>
+#endif
 
 namespace itk::simple
 {
@@ -53,17 +59,26 @@ ConvertNrrdNumericMetadata(itk::MetaDataDictionary & dictionary)
       continue;
     }
 
-    std::size_t consumed = 0;
-    double      number = 0.0;
-    try
+    // NRRD numeric fields use the C locale's decimal separator.
+#if defined(_WIN32)
+    static const auto numericLocale = _create_locale(LC_NUMERIC, "C");
+#else
+    static const auto numericLocale = newlocale(LC_NUMERIC_MASK, "C", nullptr);
+#endif
+    if (!numericLocale)
     {
-      number = std::stod(value, &consumed);
+      sitkExceptionMacro("Could not create C locale for NRRD numeric metadata");
     }
-    catch (const std::logic_error &)
-    {
-      consumed = 0;
-    }
-    if (consumed == 0 || value.find_first_not_of(" \t\r\n", consumed) != std::string::npos)
+
+    const char * begin = value.c_str();
+    char *       end = nullptr;
+    errno = 0;
+#if defined(_WIN32)
+    const double number = _strtod_l(begin, &end, numericLocale);
+#else
+    const double number = strtod_l(begin, &end, numericLocale);
+#endif
+    if (end == begin || errno == ERANGE || value.find_first_not_of(" \t\r\n", end - begin) != std::string::npos)
     {
       sitkExceptionMacro("Invalid NRRD numeric metadata value for \"" << key << "\": \"" << value << "\"");
     }
