@@ -28,6 +28,11 @@ export HOME=/tmp
 
 function build_simpleitk {
 
+    local use_elastix=OFF
+    if [[ ! -z ${SIMPLEITK_USE_ELASTIX:+x} && "${SIMPLEITK_USE_ELASTIX}" -ne 0 ]]; then
+        use_elastix=ON
+    fi
+
 
     if [ ! -d ${SRC_DIR} ]; then
         ( git clone https://github.com/SimpleITK/SimpleITK.git ${SRC_DIR} &&
@@ -49,6 +54,7 @@ function build_simpleitk {
         -DITK_GIT_REPOSITORY:STRING="https://github.com/InsightSoftwareConsortium/ITK.git" \
         -DITK_C_OPTIMIZATION_FLAGS:STRING="" \
         -DITK_CXX_OPTIMIZATION_FLAGS:STRING="" \
+        -DSimpleITK_USE_ELASTIX:BOOL=${use_elastix} \
         ${SRC_DIR}/SuperBuild &&
     make  &&
     find ./ -name \*.o -delete
