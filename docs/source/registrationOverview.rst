@@ -94,12 +94,12 @@ Similarity Metric
 The similarity metric reflects the relationship between the intensities of the
 images (identity, affine, stochastic...). The available metrics include:
 
-* `MeanSquares <http://www.itk.org/Doxygen/html/classitk_1_1MeanSquaresImageToImageMetricv4.html>`_ .
-* `Demons <http://www.itk.org/Doxygen/html/classitk_1_1DemonsImageToImageMetricv4.html>`_.
-* `Correlation <http://www.itk.org/Doxygen/html/classitk_1_1CorrelationImageToImageMetricv4.html>`_.
-* `ANTSNeighborhoodCorrelation <http://www.itk.org/Doxygen/html/classitk_1_1ANTSNeighborhoodCorrelationImageToImageMetricv4.html>`_.
-* `JointHistogramMutualInformation <http://www.itk.org/Doxygen/html/classitk_1_1JointHistogramMutualInformationImageToImageMetricv4.html>`_.
-* `MattesMutualInformation <http://www.itk.org/Doxygen/html/classitk_1_1MattesMutualInformationImageToImageMetricv4.html>`_.
+* `MeanSquares <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#a0ef6c115e8b1656d96393b5b5f37de5f>`_ .
+* `Demons <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#acb6c5b3edd3d1862eae9c34a16c2e4db>`_.
+* `Correlation <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#a0ade138cb5c623f04517d2041015bb82>`_.
+* `ANTSNeighborhoodCorrelation <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#af72d0db8cc8ddc82c94bed108639f216>`_.
+* `JointHistogramMutualInformation <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#a3c8a12e5a8c14c3f452b3dffa479f3c1>`_.
+* `MattesMutualInformation <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#a4e5871000e511ca90568f7152add53f8>`_.
 
 In the ITKv4 and consequentially in SimpleITK all similarity metrics are
 minimized. For metrics whose optimum corresponds to a maximum, such as mutual
@@ -116,18 +116,18 @@ number of iterations). The available optimizers include:
 
 * Gradient free
 
-  * `Exhaustive <http://www.itk.org/Doxygen/html/classitk_1_1ExhaustiveOptimizerv4.html>`_.
-  * `Nelder-Mead downhill simplex <http://www.itk.org/Doxygen/html/classitk_1_1AmoebaOptimizerv4.html>`_ (Amoeba).
-  * `Powell <https://itk.org/Doxygen/html/classitk_1_1PowellOptimizerv4.html>`_.
-  * `1+1 evolutionary optimizer <https://itk.org/Doxygen/html/classitk_1_1OnePlusOneEvolutionaryOptimizerv4.html>`_.
+  * `Exhaustive <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#a061778df24215193fb703bef59376a45>`_.
+  * `Nelder-Mead downhill simplex <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#a2beb5b01808ea8e28feb6d20dcd55617>`_ (Amoeba).
+  * `Powell <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#a438e1ecb61994a2cc76f995d8a629e96>`_.
+  * `1+1 evolutionary optimizer <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#a8202a399c2ccedd91985621aa5eea3f4>`_.
 
 * Gradient based:
 
-  * `Gradient Descent <http://www.itk.org/Doxygen/html/classitk_1_1GradientDescentOptimizerv4Template.html>`_.
-  * `Gradient Descent Line Search <http://www.itk.org/Doxygen/html/classitk_1_1GradientDescentLineSearchOptimizerv4Template.html>`_.
-  * `Regular Step Gradient Descent <http://www.itk.org/Doxygen/html/classitk_1_1RegularStepGradientDescentOptimizerv4.html>`_.
-  * `Conjugate Gradient Line Search <http://www.itk.org/Doxygen/html/classitk_1_1ConjugateGradientLineSearchOptimizerv4Template.html>`_.
-  * `L-BFGS-B <http://www.itk.org/Doxygen/html/classitk_1_1LBFGSBOptimizerv4.html>`_. Limited memory Broyden, Fletcher, Goldfarb, Shannon, Bound Constrained (supports the use of simple constraints).
+  * `Gradient Descent <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#aa149a9a8a0c4e971d8978ef816e3571f>`_.
+  * `Gradient Descent Line Search <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#a413665780791423d7167587447ead2b9>`_.
+  * `Regular Step Gradient Descent <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#aaeff35f9ce6f8e8df77350e3a2b61b18>`_.
+  * `Conjugate Gradient Line Search <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#a8aedf99e51caa96da3b90c2e4654c7b4>`_.
+  * `L-BFGS-B <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html#a5281a5388d4afbad0f2c7cba4d4a10c0>`_. Limited memory Broyden, Fletcher, Goldfarb, Shannon, Bound Constrained (supports the use of simple constraints).
 
 Interpolator
 ++++++++++++
