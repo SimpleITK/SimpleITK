@@ -1316,6 +1316,27 @@ TEST(IO, ImageFileReader_Extract1)
 }
 
 
+TEST(IO, NrrdNumericMetadata)
+{
+  sitk::Image image(5, 4, 3, sitk::sitkUInt8);
+  image.SetMetaData("NRRD_thicknesses[1]", "8.5");
+  image.SetMetaData("NRRD_old min", "1.25");
+  image.SetMetaData("NRRD_old max", "9.75");
+  image.SetMetaData("test_string", "unchanged");
+
+  const auto filename = dataFinder.GetOutputFile("NrrdNumericMetadata.nrrd");
+  sitk::WriteImage(image, filename);
+  const auto result = sitk::ReadImage(filename);
+  EXPECT_EQ("8.5", result.GetMetaData("NRRD_thicknesses[1]"));
+  EXPECT_EQ("1.25", result.GetMetaData("NRRD_old min"));
+  EXPECT_EQ("9.75", result.GetMetaData("NRRD_old max"));
+  EXPECT_EQ("unchanged", result.GetMetaData("test_string"));
+  EXPECT_EQ("8.5", image.GetMetaData("NRRD_thicknesses[1]"));
+
+  image.SetMetaData("NRRD_thicknesses[1]", "8.5 invalid");
+  EXPECT_ANY_THROW(sitk::WriteImage(image, filename));
+}
+
 TEST(IO, ImageFileReader_Extract2)
 {
 
