@@ -10,6 +10,11 @@ SIMPLEITK_GIT_TAG=${SIMPLEITK_GIT_TAG:-"master"}
 
 set -xe
 
+case "${SIMPLEITK_USE_ELASTIX:-0}" in
+  0|OFF|off|FALSE|false) USE_ELASTIX=OFF ;;
+  *) USE_ELASTIX=ON ;;
+esac
+
 
 if [ ! -d ${SRC_DIR} ]; then
     ( git clone https://github.com/SimpleITK/SimpleITK.git ${SRC_DIR} &&
@@ -25,6 +30,7 @@ mkdir -p ${BLD_DIR} && \
           -DWRAP_DEFAULT=OFF\
           -DPython_EXECUTABLE=$(which python | which python3)\
           -DSimpleITK_BUILD_DISTRIBUTE:BOOL=ON\
+          -DSimpleITK_USE_ELASTIX:BOOL=${USE_ELASTIX}\
           ${SRC_DIR}/SuperBuild/ && \
     cmake --build . --target SimpleITK-doc && \
     cd ${BLD_DIR}/SimpleITK-build/Documentation/ && \
