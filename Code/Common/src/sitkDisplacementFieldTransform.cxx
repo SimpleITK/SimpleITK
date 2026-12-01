@@ -25,6 +25,7 @@
 #include "itkGaussianSmoothingOnUpdateDisplacementFieldTransform.h"
 #include "itkVectorImage.h"
 #include "itkImage.h"
+#include "itkImageDuplicator.h"
 #include "itkVectorNearestNeighborInterpolateImageFunction.h"
 
 namespace itk::simple
@@ -67,6 +68,25 @@ GetITKImageFromSITKVectorImage(Image & inImage)
   inImage = Image();
 
   return out;
+}
+
+template <unsigned int NDimension>
+Image
+CopyDisplacementField(const itk::Image<itk::Vector<double, NDimension>, NDimension> * field)
+{
+  if (field == nullptr)
+  {
+    return Image(std::vector<unsigned int>(NDimension, 0), sitkVectorFloat64);
+  }
+
+  using DisplacementFieldType = itk::Image<itk::Vector<double, NDimension>, NDimension>;
+  using VectorImageType = itk::VectorImage<double, NDimension>;
+
+  // Convert to a temporary view, then copy into an owned VectorImage buffer.
+  auto duplicator = itk::ImageDuplicator<VectorImageType>::New();
+  duplicator->SetInputImage(GetVectorImageFromImage(const_cast<DisplacementFieldType *>(field)));
+  duplicator->Update();
+  return Image(duplicator->GetOutput());
 }
 
 template <typename TDisplacementFieldTransform>
@@ -326,30 +346,14 @@ template <typename TDisplacementFieldTransform>
 Image
 DisplacementFieldTransform::InternalGetDisplacementField(const TDisplacementFieldTransform * itkDisplacementTx)
 {
-  // The returned image references the buffer for the displacement
-  // field, but it does not have the correct reference count.
-  using DisplacementFieldType = typename TDisplacementFieldTransform::DisplacementFieldType;
-  DisplacementFieldType * itkDisplacement =
-    const_cast<DisplacementFieldType *>(itkDisplacementTx->GetDisplacementField());
-  if (itkDisplacement != nullptr)
-  {
-    return Image(GetVectorImageFromImage(itkDisplacement));
-  }
-  return Image(std::vector<unsigned int>(TDisplacementFieldTransform::Dimension, 0), sitkVectorFloat64);
+  return CopyDisplacementField(itkDisplacementTx->GetDisplacementField());
 }
 
 template <typename TDisplacementFieldTransform>
 Image
 DisplacementFieldTransform::InternalGetInverseDisplacementField(const TDisplacementFieldTransform * itkDisplacementTx)
 {
-  using DisplacementFieldType = typename TDisplacementFieldTransform::DisplacementFieldType;
-  DisplacementFieldType * itkDisplacement =
-    const_cast<DisplacementFieldType *>(itkDisplacementTx->GetInverseDisplacementField());
-  if (itkDisplacement != nullptr)
-  {
-    return Image(GetVectorImageFromImage(itkDisplacement));
-  }
-  return Image(std::vector<unsigned int>(TDisplacementFieldTransform::Dimension, 0), sitkVectorFloat64);
+  return CopyDisplacementField(itkDisplacementTx->GetInverseDisplacementField());
 }
 
 template <typename TDisplacementFieldTransform>
