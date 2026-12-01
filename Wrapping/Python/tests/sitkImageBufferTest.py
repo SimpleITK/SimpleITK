@@ -21,6 +21,7 @@ import pytest
 import SimpleITK as sitk
 import sys
 import gc
+import weakref
 from SimpleITK._SimpleITK import ImageBuffer
 
 # Utility function to calculate expected strides
@@ -291,6 +292,37 @@ def test_dimensions(size, expected_shape):
         f"Expected shape {expected_shape}, got {mv.shape}"
     assert mv.ndim == len(expected_shape), \
         f"Expected ndim {len(expected_shape)}, got {mv.ndim}"
+
+
+@pytest.mark.parametrize("use_memoryview", [False, True])
+def test_image_buffer_reference_cycle_is_collected(use_memoryview):
+    img = sitk.Image([3, 5], sitk.sitkUInt8)
+    buf = ImageBuffer(img)
+    img.buffer = memoryview(buf) if use_memoryview else buf
+    image_ref = weakref.ref(img)
+
+    del img, buf
+    gc.collect()
+
+    assert image_ref() is None
+
+
+def test_live_memoryview_keeps_image_cycle_alive():
+    img = sitk.Image([3, 5], sitk.sitkUInt8)
+    img[0, 0] = 42
+    buf = ImageBuffer(img)
+    img.buffer = buf
+    view = memoryview(buf)
+    image_ref = weakref.ref(img)
+
+    del img, buf
+    gc.collect()
+    assert image_ref() is not None
+    assert view[0, 0] == 42
+
+    del view
+    gc.collect()
+    assert image_ref() is None
 
 
 # Test that buffer remains valid after image deletion
