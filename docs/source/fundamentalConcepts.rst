@@ -65,6 +65,24 @@ that :ref:`below <lbl_metric_units>`.
  image.SetOrigin((3.0, 14.0))
  image.SetSpacing((0.5, 2))
 
+.. note::
+
+   Pixel-wise arithmetic such as addition can overflow silently when the result
+   falls outside the range of the output pixel type. For example, adding two
+   ``sitkUInt8`` pixels with value 255 produces 254 because the result wraps
+   within the range 0 to 255. Use ``Cast`` to convert the input images to a
+   pixel type that can represent the expected result before doing the arithmetic.
+
+   .. code-block:: python
+
+      import SimpleITK as sitk
+
+      image = sitk.Image([1, 1], sitk.sitkUInt8)
+      image[0, 0] = 255
+      print((image + image)[0, 0])  # 254
+
+      wider_image = sitk.Cast(image, sitk.sitkUInt16)
+      print((wider_image + wider_image)[0, 0])  # 510
 
 The tenet that images occupy a spatial location in the physical world has to do with
 the original application domain of ITK and SimpleITK, medical imaging. In that domain
