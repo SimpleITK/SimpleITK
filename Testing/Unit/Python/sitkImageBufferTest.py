@@ -22,6 +22,7 @@ import struct
 import sys
 import gc
 import unittest
+import weakref
 import SimpleITK as sitk
 from SimpleITK._SimpleITK import ImageBuffer
 
@@ -331,6 +332,36 @@ class ImageBufferTest(unittest.TestCase):
                     len(expected_shape),
                     f"Expected ndim {len(expected_shape)}, got {mv.ndim}",
                 )
+
+    def test_image_buffer_reference_cycle_is_collected(self):
+        for use_memoryview in (False, True):
+            with self.subTest(use_memoryview=use_memoryview):
+                img = sitk.Image([3, 5], sitk.sitkUInt8)
+                buf = ImageBuffer(img)
+                img.buffer = memoryview(buf) if use_memoryview else buf
+                image_ref = weakref.ref(img)
+
+                del img, buf
+                gc.collect()
+
+                self.assertIsNone(image_ref())
+
+    def test_live_memoryview_keeps_image_cycle_alive(self):
+        img = sitk.Image([3, 5], sitk.sitkUInt8)
+        img[0, 0] = 42
+        buf = ImageBuffer(img)
+        img.buffer = buf
+        view = memoryview(buf)
+        image_ref = weakref.ref(img)
+
+        del img, buf
+        gc.collect()
+        self.assertIsNotNone(image_ref())
+        self.assertEqual(view[0, 0], 42)
+
+        del view
+        gc.collect()
+        self.assertIsNone(image_ref())
 
     def test_buffer_survives_image_deletion(self):
         """Test that buffer remains valid after the image is deleted"""
