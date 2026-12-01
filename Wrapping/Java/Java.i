@@ -106,6 +106,31 @@
     }
 %}
 
+%typemap(javacode) itk::simple::ImageRegistrationMethod %{
+  /** Sets the metric sampling percentage using a named seed.
+   * @see #setMetricSamplingPercentage(double, long)
+   */
+  public void setMetricSamplingPercentage(double percentage, SeedEnum seed) {
+    setMetricSamplingPercentage(percentage, Integer.toUnsignedLong(seed.swigValue()));
+  }
+
+  /** Sets the metric sampling percentages for each level using a named seed.
+   * @see #setMetricSamplingPercentagePerLevel(VectorDouble, long)
+   */
+  public void setMetricSamplingPercentagePerLevel(VectorDouble percentages, SeedEnum seed) {
+    setMetricSamplingPercentagePerLevel(percentages, Integer.toUnsignedLong(seed.swigValue()));
+  }
+
+  /** Configures the 1+1 evolutionary optimizer using a named seed.
+   * @see #setOptimizerAsOnePlusOneEvolutionary(long, double, double, double, double, long)
+   */
+  public void setOptimizerAsOnePlusOneEvolutionary(long numberOfIterations, double epsilon,
+                                                   double initialRadius, double growthFactor,
+                                                   double shrinkFactor, SeedEnum seed) {
+    setOptimizerAsOnePlusOneEvolutionary(numberOfIterations, epsilon, initialRadius, growthFactor,
+                                         shrinkFactor, Integer.toUnsignedLong(seed.swigValue()));
+  }
+%}
 
 // Enable Java classes derived from Command Execute method to be
 // called from C++
