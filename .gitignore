@@ -18,3 +18,4 @@ cmake-build*
 
 /Wrapping/Python/SimpleITK/_version.py
 .claude/worktrees/
+.claude/settings.local.json
