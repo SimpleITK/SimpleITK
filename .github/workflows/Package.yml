@@ -269,6 +269,25 @@ jobs:
             artifacts/SimpleITKDoxygenXML-*.tar.gz
             artifacts/SimpleITKDoxygen-*.tar.gz
 
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Build sdist
+        run: |
+          pip install build
+          python -m build --sdist
+      - name: Upload sdist
+        uses: actions/upload-artifact@v7
+        with:
+          name: artifacts-sdist
+          path: dist/simpleitk-*.tar.gz
+
   # Actions `if:` expressions have no regex support, so a dedicated job computes this for reuse.
   check-release-tag:
     runs-on: ubuntu-latest
@@ -309,6 +328,7 @@ jobs:
       - build
       - doxygen
       - package-docker
+      - sdist
       - check-release-tag
     runs-on: ubuntu-latest
     steps:
@@ -375,7 +395,7 @@ jobs:
       - name: Check wheel metadata
         run: |
           pip install twine
-          twine check $( find ${{ steps.download.outputs.download-path }} -name "*.whl" )
+          twine check $( find ${{ steps.download.outputs.download-path }} -name "*.whl" -o -name "simpleitk-*.tar.gz" )
       - name: Verify abi3 wheel compatibility
         shell: bash
         env:
@@ -438,7 +458,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          mv $( find  ${{ steps.download.outputs.download-path }} -type f -name "*.whl" ) dist/
+          mv $( find  ${{ steps.download.outputs.download-path }} -type f \( -name "*.whl" -o -name "simpleitk-*.tar.gz" \) ) dist/
       - name: PyPI Publish package
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
