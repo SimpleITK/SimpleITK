@@ -385,6 +385,22 @@ sitkImageBuffer_new(PyTypeObject * type, PyObject * args, PyObject * kwds)
 }
 
 static int
+sitkImageBuffer_traverse(PyObject * pyself, visitproc visit, void * arg)
+{
+  Py_VISIT(Py_TYPE(pyself));
+  Py_VISIT(sitkImageBuffer_Data(pyself)->pyImageRef);
+  return 0;
+}
+
+static int
+sitkImageBuffer_clear(PyObject * pyself)
+{
+  sitkImageBuffer * self = sitkImageBuffer_Data(pyself);
+  Py_CLEAR(self->pyImageRef);
+  return 0;
+}
+
+static int
 sitkImageBuffer_init(PyObject * pyself, PyObject * args, PyObject * kwds)
 {
   sitkImageBuffer * self = sitkImageBuffer_Data(pyself);
@@ -486,8 +502,9 @@ sitkImageBuffer_init(PyObject * pyself, PyObject * args, PyObject * kwds)
 static void
 sitkImageBuffer_dealloc(PyObject * pyself)
 {
-  sitkImageBuffer * self = sitkImageBuffer_Data(pyself);
+  PyObject_GC_UnTrack(pyself);
 #ifdef sitkImageBuffer_DEBUG
+  sitkImageBuffer * self = sitkImageBuffer_Data(pyself);
   // Debug message for ImageBuffer deallocation
   const sitk::Image * imagePtr = GetImageFromBuffer(self);
   if (imagePtr)
@@ -512,9 +529,7 @@ sitkImageBuffer_dealloc(PyObject * pyself)
   }
 #endif
 
-  // Decrement reference to Python Image object (may be NULL if __init__ failed early)
-  Py_XDECREF(self->pyImageRef);
-  self->pyImageRef = nullptr;
+  sitkImageBuffer_clear(pyself);
 
   PyTypeObject * type = Py_TYPE(pyself);
 #if defined(Py_LIMITED_API) || defined(Py_TARGET_ABI3T)
@@ -657,6 +672,8 @@ static PyGetSetDef sitkImageBuffer_getsetters[] = {
 // Type slots for Limited API
 static PyType_Slot sitkImageBuffer_slots[] = {
   { Py_tp_dealloc, (void *)sitkImageBuffer_dealloc },
+  { Py_tp_traverse, (void *)sitkImageBuffer_traverse },
+  { Py_tp_clear, (void *)sitkImageBuffer_clear },
   { Py_tp_repr, (void *)sitkImageBuffer_repr },
   { Py_tp_doc, (void *)"SimpleITK Image Holder for Buffer Protocol" },
   { Py_tp_methods, sitkImageBuffer_methods },
@@ -681,9 +698,9 @@ static PyType_Spec sitkImageBufferType_spec = {
   // used by sitkImageBuffer_Data() to reach this struct.
   -(Py_ssize_t)sizeof(sitkImageBuffer), // basic size
 #endif
-  0,                                        // item size
-  Py_TPFLAGS_DEFAULT | Py_TPFLAGS_HEAPTYPE, // flags
-  sitkImageBuffer_slots                     // slots
+  0,                                                             // item size
+  Py_TPFLAGS_DEFAULT | Py_TPFLAGS_HEAPTYPE | Py_TPFLAGS_HAVE_GC, // flags
+  sitkImageBuffer_slots                                          // slots
 };
 
 extern "C"
