@@ -436,6 +436,11 @@ public:
    * and may be used, for example, to easily mask out a particular
    * parameter during optimization to hold it constant. Or they may
    * be used to apply another kind of prior knowledge.
+   *
+   * For a transform with a single parameter set, such as Similarity3DTransform,
+   * supply the weights in the order returned by Transform::GetParameters().
+   * Fixed parameters have no weights.
+   * \sa Transform::GetParameters, Similarity3DTransform
    * @{
    */
   void
