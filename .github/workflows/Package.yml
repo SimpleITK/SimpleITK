@@ -346,10 +346,12 @@ jobs:
         run: |
           # gh release upload publishes assets by basename, so the manifest
           # must reference basenames too for "sha256sum -c" to verify them.
+          # The Python sdist (simpleitk-*.tar.gz) is excluded: GitHub asset names are
+          # case-insensitive and it would collide with the SimpleITK-*.tar.gz source archive.
           : > SHA256SUMS
           while IFS= read -r -d '' file; do
             sha256sum "${file}" | sed "s#${file}#$(basename "${file}")#" >> SHA256SUMS
-          done < <(find "${DOWNLOAD_PATH}" -type f \( -name "*.gz" -o -name "*.whl" -o -name "*.zip" \) -print0)
+          done < <(find "${DOWNLOAD_PATH}" -type f \( -name "*.gz" -o -name "*.whl" -o -name "*.zip" \) ! -name "simpleitk-*.tar.gz" -print0)
           echo "== SHA256SUMS =="
           cat SHA256SUMS
       - name: Attest SHA256SUMS provenance
@@ -433,7 +435,8 @@ jobs:
             $create_args \
             --notes-file notes.txt \
             --title "Release ${REF_NAME}"
-          gh release upload "${TAG_NAME}" SHA256SUMS $( find  "${DOWNLOAD_PATH}" -type f \( -name "*.whl" -o -name "*.zip" -o -name "*.gz" \) )
+          # The sdist is published to PyPI; its name differs from the source archive only by case.
+          gh release upload "${TAG_NAME}" SHA256SUMS $( find  "${DOWNLOAD_PATH}" -type f \( -name "*.whl" -o -name "*.zip" -o -name "*.gz" \) ! -name "simpleitk-*.tar.gz" )
 
           if [ "${TAG_NAME}" == "latest" ]; then
             gh release edit "${TAG_NAME}" --draft=false
