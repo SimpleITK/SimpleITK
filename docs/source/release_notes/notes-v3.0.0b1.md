@@ -29,7 +29,7 @@ The binary distribution contains wheels built on the Python 3.11 stable API (see
 
 To get started with pre-compiled Java or C# bindings, building the R binding, or building SimpleITK from source code, see the [Getting Started Guide](https://simpleitk.readthedocs.io/en/main/gettingStarted.html).
 
-# Release Highlights
+## Release Highlights
 
 ## 🎉 SimpleElastix Now Included in Binary Distributions!
 

@@ -6,7 +6,7 @@ Announcing the SimpleITK 2.5.5 Release!
 
 Complete instructions on getting started with SimpleITK including downloading binaries or building SimpleITK can be found on the SimpleITK [Read the Docs web page](https://simpleitk.readthedocs.io/en/master/index.html).
 
-# Release Highlights
+## Release Highlights
 
 ## SimpleITK in R on the Windows operating system is finally available!
 SimpleITK 2.5.5 is the first official release to support building SimpleITK with R wrapping for all major operating systems. It is recommended to use the [SimpleITKRInstaller](https://github.com/SimpleITK/SimpleITKRInstaller) to configure standard or custom builds without explicitly cloning the source code repository. Alternatively, R packages can be [built from the SimpleITK source code directly](https://simpleitk.readthedocs.io/en/latest/building.html) by turning the WRAP_R flag on in the CMake configuration and following the [R-specific installation instructions](https://simpleitk.readthedocs.io/en/latest/building.html#r-installation).

@@ -1,10 +1,11 @@
+# SimpleITK Release v2.5.8
 
 
 To upgrade to this Python binary package run:
 ```pip install --upgrade --pre simpleitk --find-links https://github.com/SimpleITK/SimpleITK/releases/tag/v2.5.8```
 
 
-# Release Highlights
+## Release Highlights
 
 ## Elastix Updated to 5.3.1
 The optional Elastix SuperBuild dependency (`SimpleITK_USE_ELASTIX=ON`) is updated from 5.2.0 to 5.3.1, the latest release, which requires ITK >= 5.4.1 and is compatible with the ITK 5.4.8 used in this release. Elastix 5.3 renamed the "nonrigid" transform to "bspline"; SimpleITK's default parameter maps and documentation have been updated to match.
