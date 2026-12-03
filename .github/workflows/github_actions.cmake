@@ -123,6 +123,4 @@ if(NOT ${configure_return} EQUAL 0 OR
   print_if(build_warnings)
   print_if(test_return)
 
-else()
-  return(0)
 endif()
