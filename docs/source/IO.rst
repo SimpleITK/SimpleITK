@@ -50,8 +50,8 @@ A read and write example using SimpleITK's `ImageFileReader <https://simpleitk.o
 
     .. literalinclude:: ../../Examples/SimpleIO/SimpleIO.cxx
        :language: cpp
-       :start-after: //START_OO_IMAGE_READER_WRITER_EXAMPLE
-       :end-before: //END_OO_IMAGE_READER_WRITER_EXAMPLE
+       :start-after: // START_OO_IMAGE_READER_WRITER_EXAMPLE
+       :end-before: // END_OO_IMAGE_READER_WRITER_EXAMPLE
 
   .. tab:: Java
 
@@ -113,8 +113,8 @@ A more compact example using SimpleITK's procedural interface:
 
     .. literalinclude:: ../../Examples/SimpleIO/SimpleIO.cxx
        :language: cpp
-       :start-after: //START_PROCEDURAL_IMAGE_READER_WRITER_EXAMPLE
-       :end-before: //END_PROCEDURAL_IMAGE_READER_WRITER_EXAMPLE
+       :start-after: // START_PROCEDURAL_IMAGE_READER_WRITER_EXAMPLE
+       :end-before: // END_PROCEDURAL_IMAGE_READER_WRITER_EXAMPLE
 
   .. tab:: Java
 
@@ -217,8 +217,8 @@ reading it back, and then comparing the results.
 
     .. literalinclude:: ../../Examples/SimpleIO/SimpleIO.cxx
        :language: c++
-       :start-after: //START_PROCEDURAL_TRANSFORM_READER_WRITER_EXAMPLE
-       :end-before: //END_PROCEDURAL_TRANSFORM_READER_WRITER_EXAMPLE
+       :start-after: // START_PROCEDURAL_TRANSFORM_READER_WRITER_EXAMPLE
+       :end-before: // END_PROCEDURAL_TRANSFORM_READER_WRITER_EXAMPLE
 
   .. tab:: Java
 
