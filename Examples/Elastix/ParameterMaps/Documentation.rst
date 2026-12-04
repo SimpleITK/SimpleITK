@@ -57,8 +57,8 @@ SimpleITK provides pre-configured default parameter maps for common registration
 
     .. literalinclude:: ../../Examples/Elastix/ParameterMaps/ParameterMaps.cxx
        :language: cpp
-       :start-after: //START_DEFAULT_PARAMETER_MAP
-       :end-before: //END_DEFAULT_PARAMETER_MAP
+       :start-after: // START_DEFAULT_PARAMETER_MAP
+       :end-before: // END_DEFAULT_PARAMETER_MAP
        :dedent: 2
 
   .. tab:: Java
@@ -109,8 +109,8 @@ Parameter maps behave like dictionaries mapping string keys to vectors of string
 
     .. literalinclude:: ../../Examples/Elastix/ParameterMaps/ParameterMaps.cxx
        :language: cpp
-       :start-after: //START_MODIFY_PARAMETER_MAP
-       :end-before: //END_MODIFY_PARAMETER_MAP
+       :start-after: // START_MODIFY_PARAMETER_MAP
+       :end-before: // END_MODIFY_PARAMETER_MAP
        :dedent: 2
 
   .. tab:: Java
@@ -161,8 +161,8 @@ Complex registration problems benefit from a coarse-to-fine approach. Use ``SetP
 
     .. literalinclude:: ../../Examples/Elastix/ParameterMaps/ParameterMaps.cxx
        :language: cpp
-       :start-after: //START_MULTI_STAGE_REGISTRATION
-       :end-before: //END_MULTI_STAGE_REGISTRATION
+       :start-after: // START_MULTI_STAGE_REGISTRATION
+       :end-before: // END_MULTI_STAGE_REGISTRATION
        :dedent: 2
 
   .. tab:: Java
@@ -213,8 +213,8 @@ Parameter maps can be saved to and loaded from elastix-format text files. This e
 
     .. literalinclude:: ../../Examples/Elastix/ParameterMaps/ParameterMaps.cxx
        :language: cpp
-       :start-after: //START_READ_WRITE_PARAMETER_MAP
-       :end-before: //END_READ_WRITE_PARAMETER_MAP
+       :start-after: // START_READ_WRITE_PARAMETER_MAP
+       :end-before: // END_READ_WRITE_PARAMETER_MAP
        :dedent: 2
 
   .. tab:: Java
