@@ -16,6 +16,8 @@
 #
 # ==========================================================================*/
 
+import operator
+import numpy as np
 import pytest
 import SimpleITK as sitk
 import sys
@@ -341,6 +343,70 @@ def test_inplace_operators_constants():
     image %= 4
     assert image[1, 1] == 2
     assert image["test"] == "value"
+
+
+ARITHMETIC_OPERATORS = [
+    operator.add,
+    operator.sub,
+    operator.mul,
+    operator.truediv,
+    operator.floordiv,
+    operator.pow,
+    operator.mod,
+]
+BITWISE_OPERATORS = [operator.and_, operator.or_, operator.xor]
+
+ARITHMETIC_METHODS = [
+    f"__{prefix}{name}__"
+    for prefix in ("", "r")
+    for name in ("add", "sub", "mul", "div", "truediv", "floordiv", "pow")
+] + ["__mod__"]
+BITWISE_METHODS = [
+    f"__{prefix}{name}__" for prefix in ("", "r") for name in ("and", "or", "xor")
+]
+
+
+@pytest.mark.parametrize("method", ARITHMETIC_METHODS)
+def test_arithmetic_methods_return_not_implemented_for_ndarray(method):
+    image = sitk.Image([2, 2], sitk.sitkFloat32)
+
+    assert getattr(image, method)(np.ones((2, 2), dtype=np.float32)) is NotImplemented
+
+
+@pytest.mark.parametrize("method", BITWISE_METHODS)
+def test_bitwise_methods_return_not_implemented_for_ndarray(method):
+    image = sitk.Image([2, 2], sitk.sitkUInt8)
+
+    assert getattr(image, method)(np.ones((2, 2), dtype=np.uint8)) is NotImplemented
+
+
+@pytest.mark.parametrize("op", ARITHMETIC_OPERATORS, ids=lambda op: op.__name__)
+def test_arithmetic_operators_with_ndarray(op):
+    values = np.arange(1, 13, dtype=np.float64).reshape(3, 4)
+    array = np.full((3, 4), 2.0)
+    image = sitk.GetImageFromArray(values)
+
+    np.testing.assert_allclose(op(image, array), op(values, array))
+    np.testing.assert_allclose(op(array, image), op(array, values))
+
+
+@pytest.mark.parametrize("op", BITWISE_OPERATORS, ids=lambda op: op.__name__)
+def test_bitwise_operators_with_ndarray(op):
+    values = np.arange(12, dtype=np.uint8).reshape(3, 4)
+    array = np.full((3, 4), 6, dtype=np.uint8)
+    image = sitk.GetImageFromArray(values)
+
+    np.testing.assert_array_equal(op(image, array), op(values, array))
+    np.testing.assert_array_equal(op(array, image), op(array, values))
+
+
+def test_operators_with_unsupported_operand_raise_type_error():
+    image = sitk.Image([2, 2], sitk.sitkFloat32)
+
+    with pytest.raises(TypeError):
+        image + object()
+    with pytest.raises(TypeError):
+        object() * image
 
 
 def test_vector_scalar_operators():
