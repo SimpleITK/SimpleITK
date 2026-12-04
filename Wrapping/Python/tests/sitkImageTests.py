@@ -343,6 +343,16 @@ def test_inplace_operators_constants():
     assert image["test"] == "value"
 
 
+def test_modulus_with_scalar():
+    """Match Modulus for integer divisors and reject non-integer operands."""
+    image = sitk.Image([2, 2], sitk.sitkUInt8) + 7
+    divisor = 3
+
+    assert_image_equal(image % divisor, sitk.Modulus(image, divisor))
+    with pytest.raises(TypeError):
+        _ = image % 2.5
+
+
 def test_vector_scalar_operators():
     """Test operators combining vector images with scalar images and constants"""
     vec = sitk.Compose(

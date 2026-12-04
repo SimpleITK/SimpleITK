@@ -571,10 +571,12 @@
         def __mod__( self, other ):
             if isinstance( other, Image ):
                return Modulus( self, other )
+            # The scalar Modulus overload takes uint32_t, so require an integer operand.
             try:
-               return Modulus( self, float(other) )
-            except ValueError:
+               divisor = operator.index(other)
+            except TypeError:
                return NotImplemented
+            return Modulus( self, divisor )
         def __abs__( self ):
             return Abs( self )
 
