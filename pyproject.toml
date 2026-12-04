@@ -74,6 +74,8 @@ SimpleITK_BUILD_DISTRIBUTE = "ON"
 # Use the swig PyPI build dependency (on PATH in the build environment)
 # instead of SuperBuild building its own SWIG from source.
 SimpleITK_USE_SYSTEM_SWIG = "ON"
+# Link against the ITK build tree; the wheel doesn't need an ITK install.
+ITK_USE_BUILD_DIR = "ON"
 
 [[tool.scikit-build.overrides]]
 # Free-threaded builds (abi-flags containing "t") can't use the
