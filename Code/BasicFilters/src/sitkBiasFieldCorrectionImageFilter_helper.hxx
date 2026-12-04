@@ -19,6 +19,7 @@
 #define sitkBiasFieldCorrectionImageFilter_helper_hxx
 
 #include "itkBSplineControlPointImageFilter.h"
+#include "itkUnaryGeneratorImageFilter.h"
 
 namespace itk::simple
 {
