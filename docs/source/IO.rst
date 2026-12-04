@@ -268,3 +268,22 @@ generic ``sitk.Transform()`` class and ``basic_transform`` creates a
 represent the same transformation. Although this example only uses a single
 SimpleITK transformation, a .tfm file can hold a composite (set of
 transformations).
+
+Reading a displacement field image
+----------------------------------
+
+Use ``ReadImage`` for a displacement field stored as a vector image, such as a
+NIfTI warp written by ANTs. ``ReadTransform`` reads files in a transformation
+file format, such as .tfm. To use the field as a transform, read it as a
+64-bit floating-point vector image with one component per spatial dimension:
+
+.. code-block:: python
+
+    import SimpleITK as sitk
+
+    field = sitk.ReadImage("warp.nii.gz", outputPixelType=sitk.sitkVectorFloat64)
+    transform = sitk.DisplacementFieldTransform(field)
+
+``DisplacementFieldTransform`` takes ownership of the field and leaves
+``field`` empty. To keep the image for further use, pass ``sitk.Image(field)``
+to the constructor.
