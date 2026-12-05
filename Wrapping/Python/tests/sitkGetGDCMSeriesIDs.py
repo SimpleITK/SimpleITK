@@ -131,7 +131,9 @@ def test_getgdcmseries_restrictions(test_dir):
     restrictions = ["0008|0021"]
     assert len(sitk.ImageSeriesReader.GetGDCMSeriesIDs(directory, True)) == 1
 
-    series_ids = sitk.ImageSeriesReader.GetGDCMSeriesIDs(directory, True, restrictions)
+    series_ids = sitk.ImageSeriesReader.GetGDCMSeriesIDs(
+        directory, useSeriesDetails=True, seriesRestrictions=restrictions
+    )
     assert len(series_ids) == 2
     file_groups = [
         sitk.ImageSeriesReader.GetGDCMSeriesFileNames(
@@ -146,3 +148,7 @@ def test_getgdcmseries_restrictions(test_dir):
 
     with pytest.raises(RuntimeError, match="require useSeriesDetails"):
         sitk.ImageSeriesReader.GetGDCMSeriesIDs(directory, False, restrictions)
+    with pytest.raises(RuntimeError, match="require useSeriesDetails"):
+        sitk.ImageSeriesReader.GetGDCMSeriesFileNames(
+            directory, series_ids[0], False, False, False, True, restrictions
+        )

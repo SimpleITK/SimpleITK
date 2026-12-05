@@ -155,7 +155,7 @@ public:
                          bool                recursive = false,
                          bool                loadSequences = false,
                          bool                failOnAmbiguousOrdering = true,
-                         const std::vector<std::string> & seriesRestrictions = {});
+                         const std::vector<std::string> & seriesRestrictions = std::vector<std::string>());
 
   /** \brief Get all the seriesIDs from a DICOM data set
    *
@@ -164,7 +164,7 @@ public:
    * such as ProtocolName and SeriesName to identify when a single
    * SeriesUID contains multiple 3D volumes - as can occur with
    * perfusion and DTI imaging. The parameter value must match the
-   * value used in the call to GDCMSeriesFileNames.
+   * value used in the call to GetGDCMSeriesFileNames.
    * \param seriesRestrictions DICOM tags in "group|element" hexadecimal form
    * to further refine the series identifier. Requires useSeriesDetails=true.
    * \sa itk::GDCMSeriesFileNames
@@ -172,7 +172,7 @@ public:
   static std::vector<std::string>
   GetGDCMSeriesIDs(const PathType &                  directory,
                    bool                              useSeriesDetails = false,
-                   const std::vector<std::string> & seriesRestrictions = {});
+                   const std::vector<std::string> & seriesRestrictions = std::vector<std::string>());
 
   void
   SetFileNames(const std::vector<PathType> & fileNames);
