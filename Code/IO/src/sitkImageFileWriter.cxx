@@ -23,11 +23,71 @@
 #include <itkImageFileWriter.h>
 #include <itkImageRegionIterator.h>
 #include <itkGDCMImageIO.h>
+#include <itkMetaDataObject.h>
 
+#include <cerrno>
+#include <cstdlib>
+#include <locale.h>
 #include <memory>
+#include <regex>
+#include <string_view>
+
+#if defined(__APPLE__)
+#  include <xlocale.h>
+#endif
 
 namespace itk::simple
 {
+
+namespace
+{
+bool
+ConvertNrrdNumericMetadata(itk::MetaDataDictionary & dictionary)
+{
+  static const std::regex thicknessKey(R"(NRRD_thicknesses\[[0-9]+\])");
+  bool                    changed = false;
+  for (const auto & key : dictionary.GetKeys())
+  {
+    if (key != "NRRD_old min" && key != "NRRD_old max" && !std::regex_match(key, thicknessKey))
+    {
+      continue;
+    }
+
+    std::string value;
+    if (!itk::ExposeMetaData<std::string>(dictionary, key, value))
+    {
+      continue;
+    }
+
+    // NRRD numeric fields use the C locale's decimal separator.
+#if defined(_WIN32)
+    static const auto numericLocale = _create_locale(LC_NUMERIC, "C");
+#else
+    static const auto numericLocale = newlocale(LC_NUMERIC_MASK, "C", nullptr);
+#endif
+    if (!numericLocale)
+    {
+      sitkExceptionMacro("Could not create C locale for NRRD numeric metadata");
+    }
+
+    const char * begin = value.c_str();
+    char *       end = nullptr;
+    errno = 0;
+#if defined(_WIN32)
+    const double number = _strtod_l(begin, &end, numericLocale);
+#else
+    const double number = strtod_l(begin, &end, numericLocale);
+#endif
+    if (end == begin || errno == ERANGE || value.find_first_not_of(" \t\r\n", end - begin) != std::string::npos)
+    {
+      sitkExceptionMacro("Invalid NRRD numeric metadata value for \"" << key << "\": \"" << value << "\"");
+    }
+    itk::EncapsulateMetaData<double>(dictionary, key, number);
+    changed = true;
+  }
+  return changed;
+}
+} // namespace
 
 const detail::MemberFunctionFactory<ImageFileWriter::MemberFunctionType> &
 ImageFileWriter::GetMemberFunctionFactory()
@@ -233,6 +293,16 @@ ImageFileWriter::ExecuteInternal(const Image & inImage)
   writer->SetInput(image);
 
   itk::ImageIOBase::Pointer imageio = this->GetImageIOBase(this->m_FileName);
+
+  if (std::string_view(imageio->GetNameOfClass()) == "NrrdImageIO")
+  {
+    auto dictionary = image->GetMetaDataDictionary();
+    if (ConvertNrrdNumericMetadata(dictionary))
+    {
+      imageio->SetMetaDataDictionary(dictionary);
+      writer->UseInputMetaDataDictionaryOff();
+    }
+  }
 
   if (!this->m_Compressor.empty())
   {
