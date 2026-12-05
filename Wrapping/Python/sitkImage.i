@@ -70,6 +70,7 @@
    import operator
    import sys
    from collections import namedtuple
+   from numbers import Integral
 %}
 
 %extend itk::simple::Image {
@@ -632,6 +633,13 @@
               raise TypeError("MetaData dictionary key must be str")
             return key in [ 'origin', 'spacing', 'direction' ] or self.HasMetaDataKey( key )
 
+        @staticmethod
+        def _normalize_index(index):
+            # Keep bool distinct from pixel coordinates in bracket indexing.
+            if type(index) is not int and isinstance(index, Integral) and not isinstance(index, bool):
+                return operator.index(index)
+            return index
+
         def _expand_ellipsis(self, idx):
             """Expand "..." in idx with slice(None) to fill to dimension."""
             if Ellipsis in idx:
@@ -692,13 +700,6 @@
                       raise KeyError(f"\"{idx}\" not in meta-data dictionary")
                     raise e
 
-            if sys.version_info[0] < 3:
-              def isint( i ):
-                return type(i) == int or type(i) == long
-            else:
-              def isint( i ):
-                return type(i) == int
-
             dim = self.GetDimension()
             size = self.GetSize()
 
@@ -718,10 +719,10 @@
               # if the argument tuple has fewer elements then the dimension of the image then extend to match that of the image
               idx = tuple(idx) + (Ellipsis,)
 
-            idx = self._expand_ellipsis(idx)
+            idx = tuple(self._normalize_index(i) for i in self._expand_ellipsis(idx))
 
             # All the indices are integers just return GetPixel value
-            if all( isint(i) for i in idx ):
+            if all(type(i) is int for i in idx):
               # if any of the arguments are negative integers subract them for the size
               idx = [idx[i] if idx[i] >= 0 else (size[i] + idx[i]) for i in range(len(idx))]
 
@@ -737,7 +738,7 @@
             for i in range(len(idx)):
               if type(idx[i]) is slice:
                 continue
-              elif isint(idx[i]):
+              elif type(idx[i]) is int:
                 slice_dims.append(i)
 
                 s = idx[i]
@@ -822,13 +823,6 @@
             if isinstance(idx, Image):
                return self.__imasked_assign(idx, rvalue)
 
-            if sys.version_info[0] < 3:
-              def isint( i ):
-                return type(i) == int or type(i) == long
-            else:
-              def isint( i ):
-                return type(i) == int
-
             dim = self.GetDimension()
             size = self.GetSize()
 
@@ -848,10 +842,10 @@
               # if the argument tuple has fewer elements then the dimension of the image then extend to match that of the image
               idx = tuple(idx) + (Ellipsis,)
 
-            idx = self._expand_ellipsis(idx)
+            idx = tuple(self._normalize_index(i) for i in self._expand_ellipsis(idx))
 
             # All the indices are integers use SetPixel
-            if all( isint(i) for i in idx ):
+            if all(type(i) is int for i in idx):
               # if any of the arguments are negative integers subract them from the size
               idx = [idx[i] if idx[i] >= 0 else (size[i] + idx[i]) for i in range(len(idx))]
 
@@ -864,7 +858,7 @@
             for i in range(len(idx)):
               if type(idx[i]) is slice:
                 continue
-              elif isint(idx[i]):
+              elif type(idx[i]) is int:
                 s = idx[i]
                 if s < 0:
                   s += size[i]
@@ -915,6 +909,8 @@
 
           if len(idx) == 1:
            idx = idx[0]
+          if isinstance(idx, (list, tuple)):
+            idx = tuple(self._normalize_index(i) for i in idx)
 
           pixelID = self.GetPixelIDValue()
           if pixelID == sitkUnknown:
@@ -984,6 +980,8 @@
           idx = args[:len(args)-1]
           if len(idx) == 1:
             idx = idx[0]
+          if isinstance(idx, (list, tuple)):
+            idx = tuple(self._normalize_index(i) for i in idx)
           value = args[-1]
 
           if pixelID == sitkInt8:
