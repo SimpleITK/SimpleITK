@@ -516,6 +516,36 @@ def test_evaluate_at_physical_point():
         assert all(i == 0 for i in result)
 
 
+def test_paste_filter_rejects_mismatched_vector_components():
+    destination = sitk.Image([4, 4], sitk.sitkVectorUInt8, 3)
+    source = sitk.Image([2, 2], sitk.sitkVectorUInt8, 2)
+
+    with pytest.raises(RuntimeError, match=r"sourceImage.*components per pixel"):
+        sitk.Paste(destination, source, source.GetSize(), destinationIndex=[2, 2])
+
+
+def test_slice_assignment_rejects_mismatched_vector_components():
+    destination = sitk.Image([4, 4], sitk.sitkVectorUInt8, 3)
+    destination[2, 2] = (1, 2, 3)
+    source = sitk.Image([2, 2], sitk.sitkVectorUInt8, 2)
+
+    with pytest.raises(RuntimeError, match=r"sourceImage.*components per pixel"):
+        destination[2:4, 2:4] = source
+
+    assert destination[2, 2] == (1, 2, 3)
+
+
+def test_paste_filter_accepts_matching_vector_components():
+    destination = sitk.Image([4, 4], sitk.sitkVectorUInt8, 3)
+    source = sitk.Image([2, 2], sitk.sitkVectorUInt8, 3)
+    source[0, 0] = (1, 2, 3)
+
+    pasted = sitk.Paste(destination, source, source.GetSize(), destinationIndex=[2, 2])
+    destination[2:4, 2:4] = source
+
+    assert pasted[2, 2] == destination[2, 2] == (1, 2, 3)
+
+
 def test_masked_assign():
 
     mask_image = sitk.Image([2, 2], sitk.sitkUInt8)
