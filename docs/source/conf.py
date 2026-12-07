@@ -54,8 +54,13 @@ extensions = [
     'sphinx_exec_code',
     'sphinx_tabs.tabs',
     'sphinx_toolbox.collapse',
-    'myst_parser',
+    'myst_nb',  # provides the myst_parser functionality and renders Jupyter notebooks
 ]
+
+# Notebooks are executed on every build; the build fails if a cell raises.
+nb_execution_mode = 'force'
+nb_execution_raise_on_error = True
+nb_execution_timeout = 600
 
 # The working directory where the code will be executed from the source directory.
 exec_code_working_dir = '.'
@@ -206,6 +211,7 @@ epub_exclude_files = ['search.html']
 # utilize the CMake "ExternalData" mechanism to download the data from
 # a couple potential sources.
 cmake_exe = os.path.join(cmake.CMAKE_BIN_DIR, "cmake")
-image_path = "../images/"
-subprocess.check_call([cmake_exe, "."], cwd=image_path)
-subprocess.check_call([cmake_exe, "--build", "."], cwd=image_path)
+docs_path = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+data_build_path = os.path.join(docs_path, "build", "data")
+subprocess.check_call([cmake_exe, "-S", docs_path, "-B", data_build_path])
+subprocess.check_call([cmake_exe, "--build", data_build_path])
