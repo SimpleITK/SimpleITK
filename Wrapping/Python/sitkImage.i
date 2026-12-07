@@ -389,42 +389,42 @@
                return Add( self, other )
             try:
                return Add( self, float(other)  )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __sub__( self, other ):
             if isinstance( other, Image ):
                return Subtract( self, other )
             try:
                return Subtract( self, float(other) )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __mul__( self, other ):
             if isinstance( other, Image ):
                return Multiply( self, other )
             try:
                return Multiply( self, float(other) )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __div__( self, other ):
             if isinstance( other, Image ):
                return Divide( self, other )
             try:
                return Divide( self, float(other) )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __floordiv__( self, other ):
             if isinstance( other, Image ):
                return DivideFloor( self, other )
             try:
                return DivideFloor( self, float(other) )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __truediv__( self, other ):
             if isinstance( other, Image ):
                return DivideReal( self, other )
             try:
                return DivideReal( self, float(other) )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
 
 
@@ -439,32 +439,32 @@
         def __radd__( self, other ):
             try:
                return Add( float(other), self )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __rsub__( self, other ):
             try:
                return Subtract( float(other), self )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __rmul__( self, other ):
             try:
                return Multiply( float(other), self )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __rdiv__( self, other ):
             try:
                return Divide( float(other), self )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __rfloordiv__( self, other ):
             try:
                return DivideFloor( float(other), self )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __rtruediv__( self, other ):
             try:
                return DivideReal( float(other), self )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
 
 
@@ -475,36 +475,36 @@
                return And( self, other )
             try:
                return And( self, int(other) )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __rand__( self, other ):
             try:
                return And( int(other), self )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __or__( self, other ):
             if isinstance( other, Image ):
                return Or( self, other )
             try:
                return Or( self, int(other) )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __ror__( self, other ):
             try:
                return Or( int(other), self )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __xor__( self, other ):
             if isinstance( other, Image ):
                return Xor( self, other )
             try:
                return Xor( self, int(other) )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __rxor__( self, other ):
             try:
                return Xor( int(other), self )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __invert__( self ): return BitwiseNot( self )
 
@@ -561,19 +561,19 @@
                return Pow( self, other )
             try:
                return Pow( self, float(other) )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __rpow__( self, other ):
             try:
                return Pow( float(other), self )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __mod__( self, other ):
             if isinstance( other, Image ):
                return Modulus( self, other )
             try:
                return Modulus( self, float(other) )
-            except ValueError:
+            except (ValueError, TypeError):
                return NotImplemented
         def __abs__( self ):
             return Abs( self )
