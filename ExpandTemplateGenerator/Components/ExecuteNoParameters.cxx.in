@@ -16,6 +16,9 @@ for inum=2,number_of_inputs do
     OUT= OUT .. [[
   CheckImageMatchingPixelType( ]] .. inputName .. [[, image]] .. inum .. [[, "image]] .. inum .. [[" );
 ]]
+    OUT= OUT .. [[
+  CheckImageMatchingComponents( ]] .. inputName .. [[, image]] .. inum .. [[, "image]] .. inum .. [[" );
+]]
 
 end
 if inputs then
