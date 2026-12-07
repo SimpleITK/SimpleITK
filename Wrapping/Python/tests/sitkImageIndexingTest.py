@@ -178,6 +178,21 @@ def test_setitem():
 
     assert img["test"] == "value"
 
+def test_vector_components_setitem():
+    """testing __setitem__ with vector images of mismatched number of components"""
+
+    img = sitk.Image([4, 4], sitk.sitkVectorUInt8, 3)
+    src2 = sitk.Image([2, 2], sitk.sitkVectorUInt8, 2) + 7
+    src3 = sitk.Image([2, 2], sitk.sitkVectorUInt8, 3) + 7
+
+    with pytest.raises(RuntimeError):
+        img[2:4, 2:4] = src2
+    assert img[2, 2] == (0, 0, 0)
+
+    img[2:4, 2:4] = src3
+    assert img[2, 2] == (7, 7, 7)
+
+
 def test_5d_setitem():
     """testing __setitem__ with pasting to 5D roi"""
 

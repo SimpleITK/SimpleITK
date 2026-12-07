@@ -12,6 +12,10 @@ sitk_add_r_test(
   "${CMAKE_CURRENT_SOURCE_DIR}/RSwigVectorConversionTests.R"
 )
 sitk_add_r_test(ImageSlicing "${CMAKE_CURRENT_SOURCE_DIR}/RImageSlicingTests.R")
+sitk_add_r_test(
+  PasteVectorComponents
+  "${CMAKE_CURRENT_SOURCE_DIR}/RPasteVectorComponentsTest.R"
+)
 sitk_add_r_test(Transform "${CMAKE_CURRENT_SOURCE_DIR}/RTransformTests.R")
 sitk_add_r_test(Image2Array2Image "${CMAKE_CURRENT_SOURCE_DIR}/R2Img2R.R")
 sitk_add_r_test(
