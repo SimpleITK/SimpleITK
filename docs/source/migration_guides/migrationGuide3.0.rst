@@ -138,6 +138,11 @@ The private ``_GetMemoryViewFromImage`` function has been removed from the Pytho
 Behavioral Changes
 ------------------
 
+DisplacementFieldTransform
++++++++++++++++++++++++++++
+
+``GetDisplacementField()`` and ``GetInverseDisplacementField()`` now return independent copies of their displacement images. To apply edits to a returned image, pass it back to the transform with ``SetDisplacementField()`` or ``SetInverseDisplacementField()``, respectively. Each setter consumes its input image.
+
 SobelEdgeDetectionImageFilter
 +++++++++++++++++++++++++++++
 

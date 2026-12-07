@@ -82,9 +82,7 @@ public:
   void
   SetDisplacementField(Image &);
 
-  /** \todo The returned image should not directly modify the
-   * internal displacement field.
-   */
+  /** \brief Get a copy of the displacement field. */
   Image
   GetDisplacementField() const;
 
@@ -94,9 +92,7 @@ public:
   void
   SetInverseDisplacementField(Image &);
 
-  /** \todo The returned image is should not directly modify the
-   * internal displacement field.
-   */
+  /** \brief Get a copy of the inverse displacement field. */
   Image
   GetInverseDisplacementField() const;
 

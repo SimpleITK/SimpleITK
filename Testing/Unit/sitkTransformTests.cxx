@@ -1239,6 +1239,44 @@ TEST(TransformTest, DisplacementFieldTransform_Points)
   EXPECT_VECTOR_DOUBLE_NEAR(tx.TransformPoint(v2(0.5, 0.5)), v2(0.5, 0.5), 1e-15);
 }
 
+TEST(TransformTest, DisplacementFieldTransform_GetFieldsReturnCopies)
+{
+  for (const unsigned int dimension : { 2u, 3u })
+  {
+    SCOPED_TRACE(dimension);
+    const std::vector<unsigned int> size(dimension, 5u);
+    const std::vector<unsigned int> emptySize(dimension, 0u);
+    const std::vector<unsigned int> index(dimension, 1u);
+    const std::vector<double>       point(dimension, 1.0);
+    const std::vector<double>       displacement(dimension, 0.25);
+    const std::vector<double>       inverseDisplacement(dimension, -0.25);
+    const std::vector<double>       editedDisplacement(dimension, 2.0);
+
+    sitk::DisplacementFieldTransform transform(dimension);
+    EXPECT_EQ(emptySize, transform.GetDisplacementField().GetSize());
+    EXPECT_EQ(emptySize, transform.GetInverseDisplacementField().GetSize());
+
+    sitk::Image field(size, sitk::sitkVectorFloat64);
+    sitk::Image inverseField(size, sitk::sitkVectorFloat64);
+    field.SetPixelAsVectorFloat64(index, displacement);
+    inverseField.SetPixelAsVectorFloat64(index, inverseDisplacement);
+    transform.SetDisplacementField(field);
+    transform.SetInverseDisplacementField(inverseField);
+
+    sitk::Image fieldCopy        = transform.GetDisplacementField();
+    sitk::Image inverseFieldCopy = transform.GetInverseDisplacementField();
+    fieldCopy.SetPixelAsVectorFloat64(index, editedDisplacement);
+    inverseFieldCopy.SetPixelAsVectorFloat64(index, editedDisplacement);
+
+    EXPECT_EQ(editedDisplacement, fieldCopy.GetPixelAsVectorFloat64(index));
+    EXPECT_EQ(editedDisplacement, inverseFieldCopy.GetPixelAsVectorFloat64(index));
+    EXPECT_EQ(displacement, transform.GetDisplacementField().GetPixelAsVectorFloat64(index));
+    EXPECT_EQ(inverseDisplacement, transform.GetInverseDisplacementField().GetPixelAsVectorFloat64(index));
+    EXPECT_EQ(std::vector<double>(dimension, 1.25), transform.TransformPoint(point));
+    EXPECT_EQ(std::vector<double>(dimension, 0.75), transform.GetInverse().TransformPoint(point));
+  }
+}
+
 TEST(BasicFilters, DisplacementField_GetDisplacementField)
 {
   // A test case where a double free was occurring, due to change in
@@ -1254,11 +1292,11 @@ TEST(BasicFilters, DisplacementField_GetDisplacementField)
   using ImageBaseType = itk::VectorImage<double, 2>;
   ImageBaseType * imageBase = dynamic_cast<ImageBaseType *>(displacementImage.GetITKBase());
   ASSERT_TRUE(imageBase != nullptr);
-  EXPECT_FALSE(imageBase->GetPixelContainer()->GetContainerManageMemory());
+  EXPECT_TRUE(imageBase->GetPixelContainer()->GetContainerManageMemory());
 
   sitk::Image result = sitk::InvertDisplacementField(displacementImage);
 
-  EXPECT_FALSE(imageBase->GetPixelContainer()->GetContainerManageMemory());
+  EXPECT_TRUE(imageBase->GetPixelContainer()->GetContainerManageMemory());
 
   imageBase = dynamic_cast<ImageBaseType *>(result.GetITKBase());
   ASSERT_TRUE(imageBase != nullptr);
