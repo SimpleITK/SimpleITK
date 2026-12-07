@@ -220,21 +220,21 @@
           This method implements the Python-level buffer protocol as specified
           in PEP 688.
 
-          The Python PEP 688 creates a strong reference to the returned
-          memoryview, and the self object. The returned memoryview does not
-          contain a strong reference to the Image or another object. Directly
-          calling this method may result in undefined behavior due to dangling
-          references.
-
-          It is a programming error to modify the image while an exported
-          memoryview exists, and may result in undefined behavior.
+          The returned memoryview holds a copy-on-write copy of the image: an
+          Image which shares its data with the original, following SimpleITK's
+          copy-on-write policy, so it remains valid for its lifetime. It is a
+          read-only snapshot: modifying the image while the memoryview exists
+          makes the image unique with a copy of the data, and the memoryview
+          continues to show the data from when it was created.
 
           Parameters:
           -----------
           flags : int, optional
               Buffer protocol flags indicating what features are requested.
               Uses constants from inspect.BufferFlags (Python 3.12+).
-              Defaults to BufferFlags.FULL_RO if not provided.
+              Defaults to BufferFlags.FULL_RO if not provided. A writable
+              buffer is never provided. The flags are applied to the
+              returned memoryview by the consumer of the buffer.
 
           Returns:
           --------
@@ -248,13 +248,15 @@
           """
 
           # Set default flags if None provided (PEP 688 compliance)
+          from inspect import BufferFlags
           if flags is None:
-              from inspect import BufferFlags
               flags = BufferFlags.FULL_RO
 
-          image_buffer = _SimpleITK.ImageBuffer(self)
+          if flags & BufferFlags.WRITABLE:
+              raise BufferError("Cannot create writable buffer for image")
 
-          return image_buffer.get_weak_memoryview(flags)
+          # The memoryview holds the ImageBuffer, which holds a copy-on-write copy of the image.
+          return memoryview(_SimpleITK.ImageBuffer(self))
 
 
         @property
@@ -266,10 +268,13 @@
           which is used by NumPy's asarray() and array() functions to create
           arrays from objects.
 
-          MEMORY MANAGEMENT: The returned memoryview indirectly holds a strong reference to self (Image).
+          MEMORY MANAGEMENT: The returned memoryview holds a copy-on-write copy of the
+          image, which shares its data with the original, and indirectly a strong
+          reference to self (Image).
 
-          It is a programming error to modify the image while the array interface
-          is being used, and may result in undefined behavior.
+          The data is a read-only snapshot: modifying the image while the array
+          interface is being used makes the image unique with a copy of the data, and
+          the memoryview continues to show the data from when it was created.
 
           Returns:
           --------
