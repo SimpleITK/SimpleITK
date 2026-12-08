@@ -87,6 +87,20 @@ class sitkImageTests
       nfail++;
       }
     System.out.println("[----------]");
+
+    System.out.println("[----------]");
+    System.out.println("[ RUN      ] Java.PasteVectorComponentsTest");
+    if (PasteVectorComponentsTest())
+      {
+      System.out.println("[       OK ] Java.PasteVectorComponentsTest");
+      npass++;
+      }
+    else
+      {
+      System.out.println("[     FAIL ] Java.PasteVectorComponentsTest");
+      nfail++;
+      }
+    System.out.println("[----------]");
     System.out.println("[==========]");
 
     if (nfail == 0)
@@ -265,5 +279,45 @@ class sitkImageTests
 
     return true;
   }
+
+  public static boolean PasteVectorComponentsTest()
+    {
+    Image dest = new Image(new VectorUInt32(new long[] {4, 4}), PixelIDValueEnum.sitkVectorUInt8, 3);
+    Image src2 = new Image(new VectorUInt32(new long[] {2, 2}), PixelIDValueEnum.sitkVectorUInt8, 2);
+    Image src3 = new Image(new VectorUInt32(new long[] {2, 2}), PixelIDValueEnum.sitkVectorUInt8, 3);
+
+    VectorUInt32 sourceSize = new VectorUInt32(new long[] {2, 2});
+    VectorInt32 sourceIndex = new VectorInt32(new int[] {0, 0});
+    VectorInt32 destinationIndex = new VectorInt32(new int[] {2, 2});
+
+    // a different number of components must be rejected
+    boolean caught = false;
+    try
+      {
+      SimpleITK.paste(dest, src2, sourceSize, sourceIndex, destinationIndex);
+      }
+    catch (Exception e)
+      {
+      caught = true;
+      }
+    if (!caught)
+      {
+      System.out.println("Paste with a different number of components did not throw");
+      return false;
+      }
+
+    // matching components must still work
+    try
+      {
+      SimpleITK.paste(dest, src3, sourceSize, sourceIndex, destinationIndex);
+      }
+    catch (Exception e)
+      {
+      System.out.println("Paste with matching components threw: " + e.getMessage());
+      return false;
+      }
+
+    return true;
+    }
 
 }

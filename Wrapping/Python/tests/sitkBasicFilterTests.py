@@ -160,6 +160,15 @@ def test_paste_filter():
     sitk.Paste(img1, img2)
 
 
+def test_paste_vector_components():
+    """Paste must reject vector images with a different number of components"""
+    dest = sitk.Image([4, 4], sitk.sitkVectorUInt8, 3)
+    src2 = sitk.Image([2, 2], sitk.sitkVectorUInt8, 2) + 7
+
+    with pytest.raises(RuntimeError):
+        sitk.Paste(dest, src2, [2, 2], [0, 0], [2, 2])
+
+
 def test_landmark_based_transform_initializer():
     """
     Test downcast of LandmarkBasedTransformInitializer return Transform

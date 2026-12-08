@@ -1524,6 +1524,27 @@ TEST(BasicFilters, PasteImageFilter_Constant)
 }
 
 
+TEST(BasicFilters, PasteImageFilter_VectorComponents)
+{
+  namespace sitk = itk::simple;
+
+  sitk::Image dest({ 4, 4 }, sitk::sitkVectorUInt8, 3);
+  sitk::Image src2({ 2, 2 }, sitk::sitkVectorUInt8, 2);
+  sitk::Image src3({ 2, 2 }, sitk::sitkVectorUInt8, 3);
+
+  sitk::PasteImageFilter paster;
+  paster.SetDestinationIndex({ 2, 2 });
+  paster.SetSourceSize({ 2, 2 });
+
+  EXPECT_THROW(paster.Execute(dest, src2), sitk::GenericException);
+  EXPECT_THROW(sitk::Paste(dest, src2, { 2, 2 }, { 0, 0 }, { 2, 2 }), sitk::GenericException);
+
+  // a unique destination takes the in-place code path
+  EXPECT_THROW(paster.Execute(sitk::Image({ 4, 4 }, sitk::sitkVectorUInt8, 3), src2), sitk::GenericException);
+
+  EXPECT_NO_THROW(paster.Execute(dest, src3));
+}
+
 TEST(BasicFilters, PasteImageFilter_3D_2D)
 {
   constexpr uint16_t value = 17;
