@@ -42,7 +42,7 @@ if(BUILD_DOXYGEN)
 
     set(
       ITK_DOXYGEN_ROOT_URL
-      "https://www.itk.org/Doxygen/html/"
+      "https://docs.itk.org/projects/doxygen/en/latest/"
       CACHE STRING
       "URL for the ITK Doxygen web root"
     )
