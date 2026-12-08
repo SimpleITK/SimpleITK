@@ -29,7 +29,7 @@ if (BUILD_DOXYGEN)
         )
     endif()
 
-    set(ITK_DOXYGEN_ROOT_URL "https://www.itk.org/Doxygen/html/" CACHE STRING "URL for the ITK Doxygen web root")
+    set(ITK_DOXYGEN_ROOT_URL "https://docs.itk.org/projects/doxygen/en/latest/" CACHE STRING "URL for the ITK Doxygen web root")
     set(DOXYGEN_TAGFILES_PARAMETER "${ITK_DOXYGEN_TAGFILE}=${ITK_DOXYGEN_ROOT_URL}")
 
   endif()
