@@ -1883,6 +1883,20 @@ TEST(BasicFilters, VectorScalarBinaryOperators_SingleComponent)
   EXPECT_EQ((std::vector<float>{ 15.0f }), PixelOf(sitk::Multiply(v, s)));
   EXPECT_EQ((std::vector<float>{ -3.0f }), PixelOf(sitk::Subtract(2.0, v)));
   EXPECT_EQ((std::vector<float>{ 10.0f }), PixelOf(sitk::Multiply(2.0, v)));
+
+  // a vector image with 1 component is still a vector pixel type, so it combines with another
+  // vector image with 1 component, but not with a vector image with a different number of components
+  const sitk::Image v1 = MakeVectorImage<float>(sitk::sitkVectorFloat32, size, { 3.0f });
+  const sitk::Image v3 = MakeVectorImage<float>(sitk::sitkVectorFloat32, size, { 1.0f, 2.0f, 3.0f });
+  EXPECT_EQ((std::vector<float>{ 8.0f }), PixelOf(sitk::Add(v, v1)));
+  EXPECT_EQ((std::vector<float>{ 2.0f }), PixelOf(sitk::Subtract(v, v1)));
+  EXPECT_ANY_THROW(sitk::Add(v, v3));
+  EXPECT_ANY_THROW(sitk::Subtract(v3, v));
+
+  // as with other vector images, a scalar image as the first operand is not supported
+  EXPECT_ANY_THROW(sitk::Add(s, v));
+  EXPECT_ANY_THROW(sitk::Subtract(s, v));
+  EXPECT_ANY_THROW(sitk::Multiply(s, v));
 }
 
 TEST(BasicFilters, VectorScalarBinaryOperators_InPlace)
