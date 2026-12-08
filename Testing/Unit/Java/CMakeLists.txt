@@ -7,3 +7,8 @@ sitk_add_java_test(
 )
 
 sitk_add_java_test(ImageTests "${CMAKE_CURRENT_SOURCE_DIR}/sitkImageTests.java")
+
+sitk_add_java_test(
+  ImageRegistrationMethodTest
+  "${CMAKE_CURRENT_SOURCE_DIR}/sitkImageRegistrationMethodTest.java"
+)
