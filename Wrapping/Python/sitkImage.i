@@ -213,50 +213,53 @@
 
 
         %pythoncode %{
-        def __buffer__(self, flags=None, /) -> memoryview:
-          """
-          Provide a buffer interface to the image data according to PEP 688.
+        # PEP 688: only Python 3.12+ calls __buffer__ for the buffer protocol.
+        if sys.version_info >= (3, 12):
+          def __buffer__(self, flags=None, /) -> memoryview:
+            """
+            Provide a buffer interface to the image data according to PEP 688.
 
-          This method implements the Python-level buffer protocol as specified
-          in PEP 688.
+            This method implements the Python-level buffer protocol as specified
+            in PEP 688. It is only defined with Python 3.12 or later, where the
+            interpreter uses it.
 
-          The returned memoryview holds a copy-on-write copy of the image: an
-          Image which shares its data with the original, following SimpleITK's
-          copy-on-write policy, so it remains valid for its lifetime. It is a
-          read-only snapshot: modifying the image while the memoryview exists
-          makes the image unique with a copy of the data, and the memoryview
-          continues to show the data from when it was created.
+            The returned memoryview holds a copy-on-write copy of the image: an
+            Image which shares its data with the original, following SimpleITK's
+            copy-on-write policy, so it remains valid for its lifetime. It is a
+            read-only snapshot: modifying the image while the memoryview exists
+            makes the image unique with a copy of the data, and the memoryview
+            continues to show the data from when it was created.
 
-          Parameters:
-          -----------
-          flags : int, optional
-              Buffer protocol flags indicating what features are requested.
-              Uses constants from inspect.BufferFlags (Python 3.12+).
-              Defaults to BufferFlags.FULL_RO if not provided. A writable
-              buffer is never provided. The flags are applied to the
-              returned memoryview by the consumer of the buffer.
+            Parameters:
+            -----------
+            flags : int, optional
+                Buffer protocol flags indicating what features are requested.
+                Uses constants from inspect.BufferFlags (Python 3.12+).
+                Defaults to BufferFlags.FULL_RO if not provided. A writable
+                buffer is never provided. The flags are applied to the
+                returned memoryview by the consumer of the buffer.
 
-          Returns:
-          --------
-          memoryview
-              A memoryview object providing access to the image data.
+            Returns:
+            --------
+            memoryview
+                A memoryview object providing access to the image data.
 
-          Raises:
-          -------
-          BufferError
-              If the requested buffer configuration is not supported.
-          """
+            Raises:
+            -------
+            BufferError
+                If the requested buffer configuration is not supported.
+            """
 
-          # Set default flags if None provided (PEP 688 compliance)
-          from inspect import BufferFlags
-          if flags is None:
-              flags = BufferFlags.FULL_RO
+            # Set default flags if None provided (PEP 688 compliance)
+            from inspect import BufferFlags
+            if flags is None:
+                flags = BufferFlags.FULL_RO
 
-          if flags & BufferFlags.WRITABLE:
-              raise BufferError("Cannot create writable buffer for image")
+            if flags & BufferFlags.WRITABLE:
+                raise BufferError("Cannot create writable buffer for image")
 
-          # The memoryview holds the ImageBuffer, which holds a copy-on-write copy of the image.
-          return memoryview(_SimpleITK.ImageBuffer(self))
+            # The memoryview holds the ImageBuffer, which holds a copy-on-write copy of the image.
+            return memoryview(_SimpleITK.ImageBuffer(self))
 
 
         @property
