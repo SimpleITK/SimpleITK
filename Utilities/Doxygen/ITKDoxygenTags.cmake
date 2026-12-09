@@ -48,7 +48,7 @@ if(EXISTS ${ITK_DOXYGEN_COMPRESSED_TAG_FILE})
     endif()
     set(
       DOXYGEN_TAGFILES_PARAMETER
-      "${ITK_DOXYGEN_TAG_FILE}=https://www.itk.org/Doxygen/html/"
+      "${ITK_DOXYGEN_TAG_FILE}=https://docs.itk.org/projects/doxygen/en/latest/"
     )
   endif()
 else()
