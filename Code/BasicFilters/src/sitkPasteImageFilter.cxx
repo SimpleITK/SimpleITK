@@ -96,6 +96,7 @@ PasteImageFilter::Execute(const Image & destinationImage, const Image & sourceIm
   const PixelIDValueEnum type = destinationImage.GetPixelID();
   const unsigned int     dimension = destinationImage.GetDimension();
   CheckImageMatchingPixelType(destinationImage, sourceImage, "sourceImage");
+  CheckImageMatchingComponents(destinationImage, sourceImage, "sourceImage");
 
   return this->m_MemberFactory->GetMemberFunction(type, dimension)(&destinationImage, &sourceImage);
 }
