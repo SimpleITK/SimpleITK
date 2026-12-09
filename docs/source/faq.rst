@@ -179,7 +179,7 @@ How do I read a RAW image into SimpleITK?
 In general raw image files are missing information. They do not contain
 the necessary header information to describe the basic size and type for
 the data, so this format is intrinsically deficient. The
-`RawImageIO <https://www.itk.org/Doxygen/html/classitk_1_1RawImageIO.html>`__
+`RawImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1RawImageIO.html>`__
 class is not available in SimpleITK so there is no direct way to
 programmatically hard code this header information. The suggested way is
 to create a Meta image header file (\*.mhd) which references the raw
@@ -291,7 +291,7 @@ format ImageMagick does support, unlike Nifti.
 
 Use of an file extension unsupported by ITK results in an error message. For
 the supported image formats, see the `ITK Image IO
-Filters <https://www.itk.org/Doxygen/html/group__IOFilters.html>`__.
+Filters <https://docs.itk.org/projects/doxygen/en/stable/group__IOFilters.html>`__.
 
 More details into ImageViewer configuration can be found in the
 `ImageViewer class documentation <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageViewer.html>`__.

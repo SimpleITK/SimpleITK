@@ -94,12 +94,12 @@ Similarity Metric
 The similarity metric reflects the relationship between the intensities of the
 images (identity, affine, stochastic...). The available metrics include:
 
-* `MeanSquares <http://www.itk.org/Doxygen/html/classitk_1_1MeanSquaresImageToImageMetricv4.html>`_ .
-* `Demons <http://www.itk.org/Doxygen/html/classitk_1_1DemonsImageToImageMetricv4.html>`_.
-* `Correlation <http://www.itk.org/Doxygen/html/classitk_1_1CorrelationImageToImageMetricv4.html>`_.
-* `ANTSNeighborhoodCorrelation <http://www.itk.org/Doxygen/html/classitk_1_1ANTSNeighborhoodCorrelationImageToImageMetricv4.html>`_.
-* `JointHistogramMutualInformation <http://www.itk.org/Doxygen/html/classitk_1_1JointHistogramMutualInformationImageToImageMetricv4.html>`_.
-* `MattesMutualInformation <http://www.itk.org/Doxygen/html/classitk_1_1MattesMutualInformationImageToImageMetricv4.html>`_.
+* `MeanSquares <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1MeanSquaresImageToImageMetricv4.html>`_ .
+* `Demons <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1DemonsImageToImageMetricv4.html>`_.
+* `Correlation <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1CorrelationImageToImageMetricv4.html>`_.
+* `ANTSNeighborhoodCorrelation <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1ANTSNeighborhoodCorrelationImageToImageMetricv4.html>`_.
+* `JointHistogramMutualInformation <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1JointHistogramMutualInformationImageToImageMetricv4.html>`_.
+* `MattesMutualInformation <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1MattesMutualInformationImageToImageMetricv4.html>`_.
 
 In the ITKv4 and consequentially in SimpleITK all similarity metrics are
 minimized. For metrics whose optimum corresponds to a maximum, such as mutual
@@ -116,18 +116,18 @@ number of iterations). The available optimizers include:
 
 * Gradient free
 
-  * `Exhaustive <http://www.itk.org/Doxygen/html/classitk_1_1ExhaustiveOptimizerv4.html>`_.
-  * `Nelder-Mead downhill simplex <http://www.itk.org/Doxygen/html/classitk_1_1AmoebaOptimizerv4.html>`_ (Amoeba).
-  * `Powell <https://itk.org/Doxygen/html/classitk_1_1PowellOptimizerv4.html>`_.
-  * `1+1 evolutionary optimizer <https://itk.org/Doxygen/html/classitk_1_1OnePlusOneEvolutionaryOptimizerv4.html>`_.
+  * `Exhaustive <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1ExhaustiveOptimizerv4.html>`_.
+  * `Nelder-Mead downhill simplex <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1AmoebaOptimizerv4.html>`_ (Amoeba).
+  * `Powell <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1PowellOptimizerv4.html>`_.
+  * `1+1 evolutionary optimizer <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1OnePlusOneEvolutionaryOptimizerv4.html>`_.
 
 * Gradient based:
 
-  * `Gradient Descent <http://www.itk.org/Doxygen/html/classitk_1_1GradientDescentOptimizerv4Template.html>`_.
-  * `Gradient Descent Line Search <http://www.itk.org/Doxygen/html/classitk_1_1GradientDescentLineSearchOptimizerv4Template.html>`_.
-  * `Regular Step Gradient Descent <http://www.itk.org/Doxygen/html/classitk_1_1RegularStepGradientDescentOptimizerv4.html>`_.
-  * `Conjugate Gradient Line Search <http://www.itk.org/Doxygen/html/classitk_1_1ConjugateGradientLineSearchOptimizerv4Template.html>`_.
-  * `L-BFGS-B <http://www.itk.org/Doxygen/html/classitk_1_1LBFGSBOptimizerv4.html>`_. Limited memory Broyden, Fletcher, Goldfarb, Shannon, Bound Constrained (supports the use of simple constraints).
+  * `Gradient Descent <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1GradientDescentOptimizerv4Template.html>`_.
+  * `Gradient Descent Line Search <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1GradientDescentLineSearchOptimizerv4Template.html>`_.
+  * `Regular Step Gradient Descent <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1RegularStepGradientDescentOptimizerv4.html>`_.
+  * `Conjugate Gradient Line Search <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1ConjugateGradientLineSearchOptimizerv4Template.html>`_.
+  * `L-BFGS-B <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LBFGSBOptimizerv4.html>`_. Limited memory Broyden, Fletcher, Goldfarb, Shannon, Bound Constrained (supports the use of simple constraints).
 
 Interpolator
 ++++++++++++

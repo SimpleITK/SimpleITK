@@ -8,32 +8,32 @@ Images
 
 There are numerous file formats support by SimpleITK's image readers and writers.
 Support for a particular format is handled by a specific ITK
-`ImageIO <https://itk.org/Doxygen/html/classitk_1_1ImageIOBase.html>`_ class.
+`ImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1ImageIOBase.html>`_ class.
 By default, the ImageIO is automatically determined for a particular file based
 on the file name suffix and/or the contents of the file's header.
 Advanced SimpleITK installations can configure or extend which file formats
 are supported by SimpleITK. A list of registered ImageIO's can be found using the
 ``GetRegisteredImageIOs()`` method, but is posted here:
 
-    - `BMPImageIO <https://itk.org/Doxygen/html/classitk_1_1BMPImageIO.html>`_ ( \*.bmp, \*.BMP )
-    - `BioRadImageIO <https://itk.org/Doxygen/html/classitk_1_1BioRadImageIO.html>`_ ( \*.PIC, \*.pic )
-    - `Bruker2dseqImageIO <https://itk.org/Doxygen/html/classitk_1_1Bruker2dseqImageIO.html>`_
-    - `GDCMImageIO <https://itk.org/Doxygen/html/classitk_1_1GDCMImageIO.html>`_
-    - `GE4ImageIO <https://itk.org/Doxygen/html/classitk_1_1GE4ImageIO.html>`_
-    - `GE5ImageIO <https://itk.org/Doxygen/html/classitk_1_1GE5ImageIO.html>`_
-    - `GiplImageIO <https://itk.org/Doxygen/html/classitk_1_1GiplImageIO.html>`_ ( \*.gipl \*.gipl.gz)
-    - `HDF5ImageIO <https://itk.org/Doxygen/html/classitk_1_1HDF5ImageIO.html>`_
-    - `JPEGImageIO <https://itk.org/Doxygen/html/classitk_1_1JPEGImageIO.html>`_ ( \*.jpg, \*.JPG, \*.jpeg, \*.JPEG )
-    - `LSMImageIO <https://itk.org/Doxygen/html/classitk_1_1LSMImageIO.html>`_ ( \*.tif, \*.TIF, \*.tiff, \*.TIFF, \*.lsm, \*.LSM )
-    - `MINCImageIO <https://itk.org/Doxygen/html/classitk_1_1MINCImageIO.html>`_ ( \*.mnc, \*.MNC )
-    - `MRCImageIO <https://itk.org/Doxygen/html/classitk_1_1MRCImageIO.html>`_ ( \*.mrc, \*.rec )
-    - `MetaImageIO <https://itk.org/Doxygen/html/classitk_1_1MetaImageIO.html>`_ ( \*.mha, \*.mhd )
-    - `NiftiImageIO <https://itk.org/Doxygen/html/classitk_1_1NiftiImageIO.html>`_ ( \*.nia, \*.nii, \*.nii.gz, \*.hdr, \*.img, \*.img.gz )
-    - `NrrdImageIO <https://itk.org/Doxygen/html/classitk_1_1NrrdImageIO.html>`_ ( \*.nrrd, \*.nhdr )
-    - `PNGImageIO <https://itk.org/Doxygen/html/classitk_1_1PNGImageIO.html>`_ ( \*.png, \*.PNG )
-    - `StimulateImageIO <https://itk.org/Doxygen/html/classitk_1_1StimulateImageIO.html>`_
-    - `TIFFImageIO <https://itk.org/Doxygen/html/classitk_1_1TIFFImageIO.html>`_ ( \*.tif, \*.TIF, \*.tiff, \*.TIFF )
-    - `VTKImageIO <https://itk.org/Doxygen/html/classitk_1_1VTKImageIO.html>`_ ( \*.vtk )
+    - `BMPImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1BMPImageIO.html>`_ ( \*.bmp, \*.BMP )
+    - `BioRadImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1BioRadImageIO.html>`_ ( \*.PIC, \*.pic )
+    - `Bruker2dseqImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1Bruker2dseqImageIO.html>`_
+    - `GDCMImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1GDCMImageIO.html>`_
+    - `GE4ImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1GE4ImageIO.html>`_
+    - `GE5ImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1GE5ImageIO.html>`_
+    - `GiplImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1GiplImageIO.html>`_ ( \*.gipl \*.gipl.gz)
+    - `HDF5ImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1HDF5ImageIO.html>`_
+    - `JPEGImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1JPEGImageIO.html>`_ ( \*.jpg, \*.JPG, \*.jpeg, \*.JPEG )
+    - `LSMImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LSMImageIO.html>`_ ( \*.tif, \*.TIF, \*.tiff, \*.TIFF, \*.lsm, \*.LSM )
+    - `MINCImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1MINCImageIO.html>`_ ( \*.mnc, \*.MNC )
+    - `MRCImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1MRCImageIO.html>`_ ( \*.mrc, \*.rec )
+    - `MetaImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1MetaImageIO.html>`_ ( \*.mha, \*.mhd )
+    - `NiftiImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1NiftiImageIO.html>`_ ( \*.nia, \*.nii, \*.nii.gz, \*.hdr, \*.img, \*.img.gz )
+    - `NrrdImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1NrrdImageIO.html>`_ ( \*.nrrd, \*.nhdr )
+    - `PNGImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1PNGImageIO.html>`_ ( \*.png, \*.PNG )
+    - `StimulateImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1StimulateImageIO.html>`_
+    - `TIFFImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1TIFFImageIO.html>`_ ( \*.tif, \*.TIF, \*.tiff, \*.TIFF )
+    - `VTKImageIO <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1VTKImageIO.html>`_ ( \*.vtk )
 
 
 A read and write example using SimpleITK's `ImageFileReader <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageFileReader.html>`_ and `ImageFileWriter <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageFileWriter.html>`_ classes:
@@ -180,7 +180,7 @@ several assumptions, three channels mean an RGB image, four channels an RGBA ima
 useful, but may not be what you need if the original image was not in these color-spaces (e.g. HSV).
 
 For those looking for further details, the ITK class which deals with these conversions is
-`ConvertPixelBuffer <https://itk.org/Doxygen/html/classitk_1_1ConvertPixelBuffer.html>`_.
+`ConvertPixelBuffer <https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1ConvertPixelBuffer.html>`_.
 
 
 
