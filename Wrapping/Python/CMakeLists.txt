@@ -111,7 +111,8 @@ if(SKBUILD)
 else()
   option(
     SimpleITK_PYTHON_USE_LIMITED_API
-    "Use Python limited API, for minor version compatibility."
+    "Use the Python limited API for minor version compatibility. \
+Standalone CMake uses the build interpreter's minor version as the minimum supported version."
     ${_SimpleITK_PYTHON_USE_LIMITED_API_DEFAULT}
   )
   mark_as_advanced(SimpleITK_PYTHON_USE_LIMITED_API)
@@ -158,6 +159,14 @@ if(SimpleITK_PYTHON_USE_LIMITED_API)
     set(_SABI_MINOR "${CMAKE_MATCH_1}")
   elseif(DEFINED Python_VERSION_MINOR AND NOT Python_VERSION_MINOR STREQUAL "")
     set(_SABI_MINOR "${Python_VERSION_MINOR}")
+    if(_SABI_MINOR GREATER 11)
+      message(
+        WARNING
+        "Standalone CMake is targeting the Python 3.${_SABI_MINOR} limited API. "
+        "Wheels from this build require Python 3.${_SABI_MINOR} or later. "
+        "Use Python 3.11 to build a wheel compatible with Python 3.11 and later."
+      )
+    endif()
   else()
     message(
       FATAL_ERROR
