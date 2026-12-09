@@ -28,6 +28,12 @@ namespace itk::simple
  * \brief A similarity 3D transform with rotation as a versor, and
  * isotropic scaling around a fixed center with translation.
  *
+ * Transform::GetParameters() returns seven values in order: the x, y, and z
+ * components of the versor, translation along x, y, and z, then the isotropic
+ * scale. Transform::GetFixedParameters() returns the x, y, and z coordinates
+ * of the center of rotation and scaling.
+ *
+ * \sa Transform::GetParameters, Transform::GetFixedParameters
  * \sa itk::Similarity3DTransform
  */
 class SITKCommon_EXPORT Similarity3DTransform : public Transform
