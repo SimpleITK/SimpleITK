@@ -94,40 +94,41 @@ Similarity Metric
 The similarity metric reflects the relationship between the intensities of the
 images (identity, affine, stochastic...). The available metrics include:
 
-* `MeanSquares <http://www.itk.org/Doxygen/html/classitk_1_1MeanSquaresImageToImageMetricv4.html>`_ .
-* `Demons <http://www.itk.org/Doxygen/html/classitk_1_1DemonsImageToImageMetricv4.html>`_.
-* `Correlation <http://www.itk.org/Doxygen/html/classitk_1_1CorrelationImageToImageMetricv4.html>`_.
-* `ANTSNeighborhoodCorrelation <http://www.itk.org/Doxygen/html/classitk_1_1ANTSNeighborhoodCorrelationImageToImageMetricv4.html>`_.
-* `JointHistogramMutualInformation <http://www.itk.org/Doxygen/html/classitk_1_1JointHistogramMutualInformationImageToImageMetricv4.html>`_.
-* `MattesMutualInformation <http://www.itk.org/Doxygen/html/classitk_1_1MattesMutualInformationImageToImageMetricv4.html>`_.
+* `MeanSquares <http://www.itk.org/Doxygen/html/classitk_1_1MeanSquaresImageToImageMetricv4.html>`_ (``SetMetricAsMeanSquares``).
+* `Demons <http://www.itk.org/Doxygen/html/classitk_1_1DemonsImageToImageMetricv4.html>`_ (``SetMetricAsDemons``).
+* `Correlation <http://www.itk.org/Doxygen/html/classitk_1_1CorrelationImageToImageMetricv4.html>`_ (``SetMetricAsCorrelation``).
+* `ANTSNeighborhoodCorrelation <http://www.itk.org/Doxygen/html/classitk_1_1ANTSNeighborhoodCorrelationImageToImageMetricv4.html>`_ (``SetMetricAsANTSNeighborhoodCorrelation``).
+* `JointHistogramMutualInformation <http://www.itk.org/Doxygen/html/classitk_1_1JointHistogramMutualInformationImageToImageMetricv4.html>`_ (``SetMetricAsJointHistogramMutualInformation``).
+* `MattesMutualInformation <http://www.itk.org/Doxygen/html/classitk_1_1MattesMutualInformationImageToImageMetricv4.html>`_ (``SetMetricAsMattesMutualInformation``).
 
 In the ITKv4 and consequentially in SimpleITK all similarity metrics are
 minimized. For metrics whose optimum corresponds to a maximum, such as mutual
 information, the metric value is negated internally. The selection of a
-similarity metric is done using the ImageRegistrationMethod's **SetMetricAsX()**
-methods.
+similarity metric uses the methods listed above on the `SimpleITK ImageRegistrationMethod class
+<https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html>`__ page.
 
 Optimizer
 +++++++++
 
-The optimizer is selected using the **SetOptimizerAsX()** methods.
+The optimizer is selected using methods on the `SimpleITK ImageRegistrationMethod class
+<https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageRegistrationMethod.html>`__ page.
 When selecting the optimizer you will also need to configure it (e.g. set the
 number of iterations). The available optimizers include:
 
 * Gradient free
 
-  * `Exhaustive <http://www.itk.org/Doxygen/html/classitk_1_1ExhaustiveOptimizerv4.html>`_.
-  * `Nelder-Mead downhill simplex <http://www.itk.org/Doxygen/html/classitk_1_1AmoebaOptimizerv4.html>`_ (Amoeba).
-  * `Powell <https://itk.org/Doxygen/html/classitk_1_1PowellOptimizerv4.html>`_.
-  * `1+1 evolutionary optimizer <https://itk.org/Doxygen/html/classitk_1_1OnePlusOneEvolutionaryOptimizerv4.html>`_.
+  * `Exhaustive <http://www.itk.org/Doxygen/html/classitk_1_1ExhaustiveOptimizerv4.html>`_ (``SetOptimizerAsExhaustive``).
+  * `Nelder-Mead downhill simplex <http://www.itk.org/Doxygen/html/classitk_1_1AmoebaOptimizerv4.html>`_ (``SetOptimizerAsAmoeba``)(Amoeba).
+  * `Powell <https://itk.org/Doxygen/html/classitk_1_1PowellOptimizerv4.html>`_ (``SetOptimizerAsPowell``).
+  * `1+1 evolutionary optimizer <https://itk.org/Doxygen/html/classitk_1_1OnePlusOneEvolutionaryOptimizerv4.html>`_ (``SetOptimizerAsOnePlusOneEvolutionary``).
 
 * Gradient based:
 
-  * `Gradient Descent <http://www.itk.org/Doxygen/html/classitk_1_1GradientDescentOptimizerv4Template.html>`_.
-  * `Gradient Descent Line Search <http://www.itk.org/Doxygen/html/classitk_1_1GradientDescentLineSearchOptimizerv4Template.html>`_.
-  * `Regular Step Gradient Descent <http://www.itk.org/Doxygen/html/classitk_1_1RegularStepGradientDescentOptimizerv4.html>`_.
-  * `Conjugate Gradient Line Search <http://www.itk.org/Doxygen/html/classitk_1_1ConjugateGradientLineSearchOptimizerv4Template.html>`_.
-  * `L-BFGS-B <http://www.itk.org/Doxygen/html/classitk_1_1LBFGSBOptimizerv4.html>`_. Limited memory Broyden, Fletcher, Goldfarb, Shannon, Bound Constrained (supports the use of simple constraints).
+  * `Gradient Descent <http://www.itk.org/Doxygen/html/classitk_1_1GradientDescentOptimizerv4Template.html>`_ (``SetOptimizerAsGradientDescent``).
+  * `Gradient Descent Line Search <http://www.itk.org/Doxygen/html/classitk_1_1GradientDescentLineSearchOptimizerv4Template.html>`_ (``SetOptimizerAsGradientDescentLineSearch``).
+  * `Regular Step Gradient Descent <http://www.itk.org/Doxygen/html/classitk_1_1RegularStepGradientDescentOptimizerv4.html>`_ (``SetOptimizerAsRegularStepGradientDescent``).
+  * `Conjugate Gradient Line Search <http://www.itk.org/Doxygen/html/classitk_1_1ConjugateGradientLineSearchOptimizerv4Template.html>`_ (``SetOptimizerAsConjugateGradientLineSearch``).
+  * `L-BFGS-B <http://www.itk.org/Doxygen/html/classitk_1_1LBFGSBOptimizerv4.html>`_ (``SetOptimizerAsLBFGSB``). Limited memory Broyden, Fletcher, Goldfarb, Shannon, Bound Constrained (supports the use of simple constraints).
 
 Interpolator
 ++++++++++++
