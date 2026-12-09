@@ -404,6 +404,11 @@ public:
   /** \brief Returns all transform parameter maps. */
   std::vector<std::map<std::string, std::vector<std::string>>>
   GetTransformParameterMap();
+  std::vector<std::map<std::string, std::vector<std::string>>>
+  GetTransformParameterMaps()
+  {
+    return GetTransformParameterMap();
+  }
 
   /** \brief Returns the transform parameter map at the specified (zero-based) \p index. */
   std::map<std::string, std::vector<std::string>>
