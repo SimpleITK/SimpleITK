@@ -56,20 +56,38 @@ ReadImage(const std::vector<PathType> & filenames, PixelIDValueEnum outputPixelT
 }
 
 
+namespace
+{
+void
+SetGDCMSeriesDetails(GDCMSeriesFileNames * generator, bool useSeriesDetails, const std::vector<std::string> & restrictions)
+{
+  if (!useSeriesDetails && !restrictions.empty())
+  {
+    sitkExceptionMacro("Series restrictions require useSeriesDetails to be true");
+  }
+  generator->SetUseSeriesDetails(useSeriesDetails);
+  for (const auto & tag : restrictions)
+  {
+    generator->AddSeriesRestriction(tag);
+  }
+}
+} // namespace
+
 std::vector<PathType>
 ImageSeriesReader::GetGDCMSeriesFileNames(const PathType &    directory,
                                           const std::string & seriesID,
                                           bool                useSeriesDetails,
                                           bool                recursive,
                                           bool                loadSequences,
-                                          bool                failOnAmbiguousOrdering)
+                                          bool                failOnAmbiguousOrdering,
+                                          const std::vector<std::string> & seriesRestrictions)
 {
   GDCMSeriesFileNames::Pointer gdcmSeries = GDCMSeriesFileNames::New();
 
   // SetRecursive must be called before SetInputDirectory
   gdcmSeries->SetRecursive(recursive);
+  SetGDCMSeriesDetails(gdcmSeries, useSeriesDetails, seriesRestrictions);
   gdcmSeries->SetInputDirectory(directory);
-  gdcmSeries->SetUseSeriesDetails(useSeriesDetails);
   gdcmSeries->SetLoadSequences(loadSequences);
   gdcmSeries->SetFailOnAmbiguousOrdering(failOnAmbiguousOrdering);
   // Skip private tags. Loading DICOM files is faster when private tags are not needed.
@@ -82,12 +100,14 @@ ImageSeriesReader::GetGDCMSeriesFileNames(const PathType &    directory,
 }
 
 std::vector<std::string>
-ImageSeriesReader::GetGDCMSeriesIDs(const PathType & directory, bool useSeriesDetails)
+ImageSeriesReader::GetGDCMSeriesIDs(const PathType &                  directory,
+                                    bool                              useSeriesDetails,
+                                    const std::vector<std::string> & seriesRestrictions)
 {
   GDCMSeriesFileNames::Pointer gdcmSeries = GDCMSeriesFileNames::New();
 
+  SetGDCMSeriesDetails(gdcmSeries, useSeriesDetails, seriesRestrictions);
   gdcmSeries->SetInputDirectory(directory);
-  gdcmSeries->SetUseSeriesDetails(useSeriesDetails);
   return gdcmSeries->GetSeriesUIDs();
 }
 

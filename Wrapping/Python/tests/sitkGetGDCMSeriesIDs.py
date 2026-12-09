@@ -106,3 +106,49 @@ def test_getgdcmseries(test_dir, num_studies, num_series, num_images):
     # Verify all expected series were found, regardless of order
     assert sorted(expected_series) == sorted(found_series), \
         "Found series IDs do not match expected series IDs"
+
+
+def test_getgdcmseries_restrictions(test_dir):
+    """Split a series by date and select matching files for each ID."""
+    writer = sitk.ImageFileWriter()
+    writer.KeepOriginalImageUIDOn()
+    writer.SetImageIO("GDCMImageIO")
+
+    for acquisition in range(2):
+        for index in range(2):
+            image = sitk.Image([2, 2, 1], sitk.sitkInt16)
+            image.SetOrigin([0, 0, index])
+            image.SetMetaData("0020|000d", "1.2.826.0.1.3680043.2.1125.1.1")
+            image.SetMetaData("0020|000e", "1.2.826.0.1.3680043.2.1125.1.2")
+            image.SetMetaData("0008|0021", f"2025010{acquisition + 1}")
+            image.SetMetaData("0020|0013", str(index + 1))
+            image.SetMetaData("0020|0032", f"0\\0\\{index}")
+            image.SetMetaData("0020|0037", "1\\0\\0\\0\\1\\0")
+            writer.SetFileName(str(test_dir / f"{acquisition}_{index}.dcm"))
+            writer.Execute(image)
+
+    directory = str(test_dir)
+    restrictions = ["0008|0021"]
+    assert len(sitk.ImageSeriesReader.GetGDCMSeriesIDs(directory, True)) == 1
+
+    series_ids = sitk.ImageSeriesReader.GetGDCMSeriesIDs(
+        directory, useSeriesDetails=True, seriesRestrictions=restrictions
+    )
+    assert len(series_ids) == 2
+    file_groups = [
+        sitk.ImageSeriesReader.GetGDCMSeriesFileNames(
+            directory, series_id, True, False, False, True, restrictions
+        )
+        for series_id in series_ids
+    ]
+    assert sorted([Path(path).name for path in group] for group in file_groups) == [
+        ["0_0.dcm", "0_1.dcm"],
+        ["1_0.dcm", "1_1.dcm"],
+    ]
+
+    with pytest.raises(RuntimeError, match="require useSeriesDetails"):
+        sitk.ImageSeriesReader.GetGDCMSeriesIDs(directory, False, restrictions)
+    with pytest.raises(RuntimeError, match="require useSeriesDetails"):
+        sitk.ImageSeriesReader.GetGDCMSeriesFileNames(
+            directory, series_ids[0], False, False, False, True, restrictions
+        )
