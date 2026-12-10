@@ -23,12 +23,14 @@ make clean         # remove build artifacts
 The `docs/` directory is organized as follows:
 
 - `Makefile` — Sphinx build entry point (`make html`, `make clean`)
-- `requirements.txt` — Python dependencies for the docs build
+- `requirements.txt` — Python dependencies for the docs build, including the SimpleITK pre-release wheel from its GitHub release
+- `CMakeLists.txt` — `ExternalData` project that fetches the `.sha512`-linked data in `images/` and `source/notebooks/Data/` (run from `conf.py`, built in `build/data/`); also adds the SimpleITK-Notebooks S3 store and extracts `.zip` archives
 - `source/` — Sphinx source files
   - `conf.py` — Sphinx config
   - `index.rst` — Main TOC
   - `release_notes/` — Release notes (`.md` files + `index.rst`)
   - `migration_guides/` — Migration guides
+  - `notebooks/` — Jupyter notebooks, executed at build time by `myst-nb`. Their data is described by `.sha512` links in `notebooks/Data/`, fetched by `docs/CMakeLists.txt`; the downloaded data is git-ignored. Cells that intentionally raise exceptions are tagged `raises-exception`. Use matplotlib rather than `sitk.Show`, which needs an external viewer
   - `images/` — Image assets referenced by `source/` pages; large binaries are content-linked via CMake `ExternalData` (`.sha512` files), the same mechanism used for `Testing/Data/Baseline`
   - `*.rst`/`*.md` — Content pages
 - `build/html/` — Generated output (do not commit)

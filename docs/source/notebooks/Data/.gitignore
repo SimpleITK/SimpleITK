@@ -1,0 +1,4 @@
+# Ignore everything, use a white list of files
+*
+!.gitignore
+!*.sha512
