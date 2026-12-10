@@ -359,6 +359,24 @@ TEST(ElastixImageFilter, SetNumberOfThreads)
 
 
 // Tests GetParameter(key) when exactly one parameter map is present.
+TEST(ElastixImageFilter, GetTransformParameterMaps)
+{
+  Image fixedImage = Cast(ReadImage(dataFinder.GetFile("Input/BrainProtonDensitySliceBorder20.png")), sitkFloat32);
+  Image movingImage =
+    Cast(ReadImage(dataFinder.GetFile("Input/BrainProtonDensitySliceShifted13x17y.png")), sitkFloat32);
+
+  ElastixImageFilter silx;
+  silx.SetFixedImage(fixedImage);
+  silx.SetMovingImage(movingImage);
+  silx.SetParameter("MaximumNumberOfIterations", "2");
+  silx.Execute();
+
+  const auto maps = silx.GetTransformParameterMaps();
+  ASSERT_FALSE(maps.empty());
+  EXPECT_EQ(maps, silx.GetTransformParameterMap());
+  EXPECT_EQ(maps[0], silx.GetTransformParameterMap(0));
+}
+
 TEST(ElastixImageFilter, GetParameterWhenOneParameterMapIsPresent)
 {
   const ElastixImageFilter::ParameterKeyType         key = "key";

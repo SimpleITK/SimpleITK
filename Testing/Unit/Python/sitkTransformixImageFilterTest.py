@@ -29,10 +29,14 @@ class TransformixImageFilterTest(unittest.TestCase):
         elastixImageFilter.SetMovingImage(movingImage)
         elastixImageFilter.Execute()
 
-        transformixImageFilter = sitk.TransformixImageFilter()
-        transformixImageFilter.SetTransformParameterMap(
-            elastixImageFilter.GetTransformParameterMap()
+        maps = elastixImageFilter.GetTransformParameterMaps()
+        self.assertEqual(
+            [dict(m) for m in maps],
+            [dict(m) for m in elastixImageFilter.GetTransformParameterMap()],
         )
+
+        transformixImageFilter = sitk.TransformixImageFilter()
+        transformixImageFilter.SetTransformParameterMap(maps)
         transformixImageFilter.ComputeDeformationFieldOn()
 
         # Note: SetMovingImage appears necessary here, to avoid an error, saying
