@@ -102,7 +102,7 @@
         {
           return *$self %=  i;
         }
-        Image __imod__ ( int c )
+        Image __imod__ ( uint32_t c )
         {
           return *$self %=  c;
         }
@@ -572,7 +572,12 @@
             if isinstance( other, Image ):
                return Modulus( self, other )
             try:
-               return Modulus( self, float(other) )
+               return Modulus( self, int(other) )
+            except (ValueError, TypeError):
+               return NotImplemented
+        def __rmod__( self, other ):
+            try:
+               return Modulus( int(other), self )
             except (ValueError, TypeError):
                return NotImplemented
         def __abs__( self ):

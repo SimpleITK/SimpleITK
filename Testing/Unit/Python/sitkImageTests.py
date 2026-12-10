@@ -371,6 +371,39 @@ class ImageTests(unittest.TestCase):
         self.assertEqual(image[1, 1], 2)
         self.assertEqual(image["test"], "value")
 
+    def test_modulus_with_scalar(self):
+        """Test scalar modulus operators, including the reflected and in-place forms"""
+
+        image = sitk.Image([2, 2], sitk.sitkUInt32) + 7
+        divisor = 3
+
+        self.assertEqual((image % divisor)[0, 0], 1)
+        self.assertEqual(sitk.Hash(image % divisor), sitk.Hash(sitk.Modulus(image, divisor)))
+        self.assertEqual(image[0, 0], 7)
+
+        self.assertEqual((10 % (image - 4))[0, 0], 1)
+        self.assertEqual(
+            sitk.Hash(10 % (image - 4)), sitk.Hash(sitk.Modulus(10, image - 4))
+        )
+
+        image %= divisor
+        self.assertEqual(image[0, 0], 1)
+
+        # constants up to the maximum of the uint32_t C++ argument are accepted
+        large = sitk.Image([2, 2], sitk.sitkUInt32) + 7
+        large %= 2**31
+        self.assertEqual(large[0, 0], 7)
+
+        image = sitk.Image([2, 2], sitk.sitkUInt32) + 7
+        with self.assertRaises(TypeError):
+            image %= -1
+        with self.assertRaises(TypeError):
+            _ = image % -1
+        with self.assertRaises(TypeError):
+            _ = image % object()
+        with self.assertRaises(TypeError):
+            _ = object() % image
+
     def test_evaluate_at_continuous_index(self):
         """Test for EvaluateAtContinuousIndex"""
 
