@@ -360,7 +360,7 @@ ARITHMETIC_METHODS = [
     f"__{prefix}{name}__"
     for prefix in ("", "r")
     for name in ("add", "sub", "mul", "div", "truediv", "floordiv", "pow")
-] + ["__mod__"]
+] + ["__mod__", "__rmod__"]
 BITWISE_METHODS = [
     f"__{prefix}{name}__" for prefix in ("", "r") for name in ("and", "or", "xor")
 ]
@@ -407,6 +407,37 @@ def test_operators_with_unsupported_operand_raise_type_error():
         image + object()
     with pytest.raises(TypeError):
         object() * image
+
+
+def test_modulus_with_scalar():
+    """Test scalar modulus operators, including the reflected and in-place forms"""
+    image = sitk.Image([2, 2], sitk.sitkUInt32) + 7
+    divisor = 3
+
+    assert_image_equal(image % divisor, sitk.Modulus(image, divisor))
+    assert image[0, 0] == 7
+    assert (image % divisor)[0, 0] == 1
+
+    assert_image_equal(10 % (image - 4), sitk.Modulus(10, image - 4))
+    assert (10 % (image - 4))[0, 0] == 1
+
+    image %= divisor
+    assert image[0, 0] == 1
+
+    # constants up to the maximum of the uint32_t C++ argument are accepted
+    large = sitk.Image([2, 2], sitk.sitkUInt32) + 7
+    large %= 2**31
+    assert large[0, 0] == 7
+
+    image = sitk.Image([2, 2], sitk.sitkUInt32) + 7
+    with pytest.raises(TypeError):
+        image %= -1
+    with pytest.raises(TypeError):
+        _ = image % -1
+    with pytest.raises(TypeError):
+        _ = image % object()
+    with pytest.raises(TypeError):
+        _ = object() % image
 
 
 def test_vector_scalar_operators():
