@@ -1,7 +1,14 @@
+# The latest SimpleITK pre-release wheels, built from the main branch, are linked from the GitHub release page
+--find-links https://github.com/SimpleITK/SimpleITK/releases/tag/latest
 sphinx-tabs
 cmake
 sphinx_rtd_theme
-sphinx~=5.3.0
-sphinx_exec_code==0.8
-simpleitk~=2.2.0
-sphinx-toolbox~=3.4.0
+myst-nb
+ipykernel
+matplotlib
+numpy
+requests
+sphinx~=7.4.7
+sphinx_exec_code~=0.18
+sphinx-toolbox~=4.1.2
+simpleitk>=3.0.0b1

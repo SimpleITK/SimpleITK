@@ -18,6 +18,7 @@ SimpleITK are currently available for all three major operating systems
    fundamentalConcepts
    registrationOverview
    conventions
+   notebooks/index
    IO
    filters
    building
