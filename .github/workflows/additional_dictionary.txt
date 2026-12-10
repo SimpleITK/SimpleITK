@@ -6,6 +6,7 @@ readme
 deps
 UIDs
 unittest
+Berendsen
 API
 AUL
 AULL
@@ -144,6 +145,7 @@ Deconstructor
 Deconvolve
 Decubitus
 DefaultImageToImageMetricTraitsv
+DefaultResampler
 Deformably
 Dekker
 DelaunayConformingQuadEdgeMeshFilter
@@ -599,6 +601,7 @@ RenyiEntropyThreshold
 RenyiEntropyThresholdCalculator
 RenyiEntropyThresholdImageFilter
 RenyiEntropys
+Resampler
 ResamplerType
 Rescale
 Reson
@@ -1113,6 +1116,7 @@ decomposable
 deconvolution
 deconvolved
 decr
+dedent
 deeppink
 default
 deffield
@@ -1346,6 +1350,7 @@ grey
 greyscale
 gridded
 gridding
+groupwise
 gtest
 gui
 gunzip
@@ -2046,6 +2051,7 @@ tetrahedra
 textbf
 textrm
 tfm
+tfx
 th
 thisline
 thread_local
