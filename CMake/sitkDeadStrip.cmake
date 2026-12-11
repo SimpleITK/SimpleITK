@@ -37,8 +37,11 @@ if(SimpleITK_DEAD_STRIP AND NOT MSVC AND NOT APPLE)
     set(_sitk_have_icf_safe 1)
   else()
     include(CheckLinkerFlag)
-    # One cached probe result per CMAKE_LINKER_TYPE, so a changed type is probed again.
-    set(_sitk_icf_safe_var "_sitk_have_icf_safe_${CMAKE_LINKER_TYPE}")
+    # One cached probe result per linker selection, so a changed selection is probed again.
+    set(
+      _sitk_icf_safe_var
+      "_sitk_have_icf_safe_${CMAKE_LINKER_TYPE}_${USE_GOLD_LINKER}"
+    )
     check_linker_flag(
       CXX
       "-Wl,--icf=safe"
