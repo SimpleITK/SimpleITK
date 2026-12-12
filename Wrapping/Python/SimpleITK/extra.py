@@ -258,8 +258,10 @@ def _get_sitk_vector_pixelid(numpy_array_type: Type["numpy.ndarray"]) -> int:
 def GetArrayViewFromImage(image: Image) -> "numpy.ndarray":
     """Get a NumPy ndarray view of a SimpleITK Image.
 
-    Returns a a read-only view of the image buffer. The behavior of modifying the underlying
-    SimpleITK image while the NumPy array view exists is undefined.
+    Returns a read-only view of the image buffer, which is a snapshot of the image data. The view
+    holds a copy-on-write copy of the image, which shares its data with the original, so modifying
+    the SimpleITK image while the NumPy array view exists makes the image unique with a copy of the
+    data and the view does not reflect the changes. The view remains valid for its lifetime.
     """
 
     if not HAVE_NUMPY:

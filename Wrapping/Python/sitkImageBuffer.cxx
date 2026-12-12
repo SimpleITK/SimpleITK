@@ -39,10 +39,11 @@ typedef struct
 #ifdef PyObject_HEAD
   PyObject_HEAD
 #endif
-    PyObject * pyImageRef; // Python Image object reference (stored directly as member)
-  int          ndim;
-  Py_ssize_t   shape[SITK_MAX_DIMENSION + 1];
-  Py_ssize_t   strides[SITK_MAX_DIMENSION + 1];
+    PyObject *  pyImageRef; // Python Image object reference (stored directly as member)
+  sitk::Image * cowImage;   // Copy-on-write copy of the image, the source of the exported data
+  int           ndim;
+  Py_ssize_t    shape[SITK_MAX_DIMENSION + 1];
+  Py_ssize_t    strides[SITK_MAX_DIMENSION + 1];
 } sitkImageBuffer;
 
 // Resolve the sitkImageBuffer data for a PyObject* instance of this type.
@@ -60,12 +61,7 @@ sitkImageBuffer_Data(PyObject * self)
 static const sitk::Image *
 GetImageFromBuffer(sitkImageBuffer * self)
 {
-  if (self->pyImageRef)
-  {
-    // Use the helper function defined in Python.i to extract the Image pointer
-    return sitk_GetImagePointerFromPyObject(self->pyImageRef);
-  }
-  return nullptr;
+  return self->cowImage;
 }
 
 // Helper function to get format string for pixel type
@@ -230,7 +226,7 @@ sitkImageBuffer_getbuffer(PyObject * exporter, Py_buffer * view, int flags)
   // Zero-initialize the entire Py_buffer structure
   memset(view, 0, sizeof(Py_buffer));
 
-  // Read-only access is fine with reference
+  // The buffer is read through the const accessor, so it does not trigger a copy-on-write.
   imagePtr = GetImageFromBuffer(self);
   if (!imagePtr)
   {
@@ -422,7 +418,7 @@ sitkImageBuffer_init(PyObject * pyself, PyObject * args, PyObject * kwds)
   // Reject re-initialization: any live memoryview already exported from this
   // object aliases self->shape/self->strides directly (not a copy), so
   // overwriting them here would corrupt that memoryview's view of the data.
-  if (self->pyImageRef != nullptr)
+  if (self->pyImageRef != nullptr || self->cowImage != nullptr)
   {
     PyErr_SetString(PyExc_TypeError, "ImageBuffer object cannot be reinitialized");
     return -1;
@@ -485,6 +481,10 @@ sitkImageBuffer_init(PyObject * pyself, PyObject * args, PyObject * kwds)
       self->strides[i] = 0;
     }
 
+    // Hold a copy-on-write copy of the image: modifying the Python Image later makes it unique with new data,
+    // instead of changing or releasing the data exported by this object.
+    self->cowImage = new sitk::Image(*sitkImage);
+
     // Store the Python Image object reference in the member
     // Increment reference count to keep the image alive
     Py_INCREF(pyImageObj);
@@ -531,6 +531,9 @@ sitkImageBuffer_dealloc(PyObject * pyself)
 
   sitkImageBuffer_clear(pyself);
 
+  // Not released by the GC clear slot: exported buffers point into this image's data until the object is freed.
+  delete sitkImageBuffer_Data(pyself)->cowImage;
+
   PyTypeObject * type = Py_TYPE(pyself);
 #if defined(Py_LIMITED_API) || defined(Py_TARGET_ABI3T)
   // PyTypeObject is opaque in the stable ABIs; use the type slot instead.
@@ -570,82 +573,6 @@ sitkImageBuffer_repr(PyObject * pyself)
   return PyUnicode_FromString(repr.c_str());
 }
 
-// Method to create a weak memoryview from this buffer object
-// Note: This does NOT keep a strong reference to the ImageBuffer or Image.
-// The caller must ensure the source Image/ImageBuffer remains alive.
-static PyObject *
-sitkImageBuffer_GetWeakMemoryView(PyObject * self, PyObject * args)
-{
-  int flags = PyBUF_FULL_RO; // Default to read-only
-
-  // Parse optional flags argument
-  if (!PyArg_ParseTuple(args, "|i", &flags))
-  {
-    return nullptr;
-  }
-
-#ifdef sitkImageBuffer_DEBUG
-  // Add debug printing message
-  std::cerr << "[DEBUG] sitkImageBuffer_GetWeakMemoryView called, self=" << (void *)self << ", flags: 0x" << std::hex
-            << flags << std::dec << std::endl;
-#endif
-
-#if 1
-  // A memoryview without a format reports 'B' with the real item size, so a shaped view needs the format too.
-  const int acquireFlags = (flags & PyBUF_ND) == PyBUF_ND ? (flags | PyBUF_FORMAT) : flags;
-
-  Py_buffer view;
-  if (PyObject_GetBuffer(self, &view, acquireFlags) < 0)
-  {
-    return nullptr;
-  }
-
-  // Per the buffer protocol, a consumer must treat a buffer without shape or format as bytes.
-  Py_buffer wrapped = view;
-  if (wrapped.shape == nullptr && wrapped.format == nullptr)
-  {
-    wrapped.itemsize = 1;
-  }
-
-  PyObject * memoryview = PyMemoryView_FromBuffer(&wrapped);
-
-  PyBuffer_Release(&view);
-
-#else
-  PyObject * memoryview = PyMemoryView_FromObject(self);
-#endif
-  if (!memoryview)
-  {
-    return nullptr;
-  }
-#ifdef sitkImageBuffer_DEBUG
-  std::cerr << "[DEBUG] Created memoryview, self=" << (void *)self << ", memoryview=" << (void *)memoryview
-            << std::endl;
-#endif
-  return memoryview;
-}
-
-// Method definitions
-static PyMethodDef sitkImageBuffer_methods[] = {
-  { "get_weak_memoryview",
-    (PyCFunction)sitkImageBuffer_GetWeakMemoryView,
-    METH_VARARGS,
-    "get_weak_memoryview(flags=PyBUF_FULL_RO) -> memoryview\n\n"
-    "Create a weak memoryview from this ImageBuffer.\n\n"
-    "IMPORTANT: This method does NOT keep a strong reference to the ImageBuffer\n"
-    "or the source Image object. The returned memoryview is 'weak' - it does not\n"
-    "prevent the source objects from being garbage collected. The caller must\n"
-    "ensure the source Image remains alive for the lifetime of\n"
-    "the returned memoryview, otherwise accessing the memoryview will result in\n"
-    "undefined behavior (likely a segmentation fault).\n\n"
-    "Parameters:\n"
-    "    flags (int, optional): Buffer protocol flags (default: PyBUF_FULL_RO)\n\n"
-    "Returns:\n"
-    "    memoryview: A memoryview object providing access to the image data.\n"
-    "                This memoryview does NOT hold strong references." },
-  { NULL } // Sentinel
-};
-
 // Getter for _image_ref property (stable API compatible)
 static PyObject *
 sitkImageBuffer_get_image_ref(PyObject * pyself, void * closure)
@@ -676,7 +603,6 @@ static PyType_Slot sitkImageBuffer_slots[] = {
   { Py_tp_clear, (void *)sitkImageBuffer_clear },
   { Py_tp_repr, (void *)sitkImageBuffer_repr },
   { Py_tp_doc, (void *)"SimpleITK Image Holder for Buffer Protocol" },
-  { Py_tp_methods, sitkImageBuffer_methods },
   { Py_tp_getset, sitkImageBuffer_getsetters },
   { Py_tp_init, (void *)sitkImageBuffer_init },
   { Py_tp_new, (void *)sitkImageBuffer_new },
