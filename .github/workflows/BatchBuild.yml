@@ -58,6 +58,7 @@ jobs:
               CMAKE_CXX_VISIBILITY_PRESET:STRING=hidden
               CMAKE_VISIBILITY_INLINES_HIDDEN:BOOL=ON
               CMAKE_OSX_ARCHITECTURES:STRING=x86_64
+              SimpleITK_USE_ELASTIX:BOOL=ON
 
           - os: windows-2022
             cmake-build-type: "MinSizeRel"
