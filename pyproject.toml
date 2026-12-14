@@ -73,7 +73,6 @@ wheel.py-api = "cp311"
 
 [tool.cibuildwheel]
 build-verbosity = 1
-enable = ["cpython-prerelease"]
 test-extras = ["test"]
 test-sources = ["Wrapping/Python/tests"]
 test-command = "pytest -v --capture=no -o python_files=*.py Wrapping/Python/tests"
