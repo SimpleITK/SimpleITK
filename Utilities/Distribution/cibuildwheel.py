@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -88,6 +89,12 @@ def parse_args(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
         help="CIBW_BUILD selector (default: %(default)r)",
     )
     parser.add_argument(
+        "-p",
+        "--platform",
+        choices=sorted(set(PLATFORMS.values())),
+        help="target platform (default: this host); 'linux' builds in docker on any host",
+    )
+    parser.add_argument(
         "-a",
         "--archs",
         default=os.environ.get("CIBW_ARCHS"),
@@ -129,7 +136,7 @@ def parse_args(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
 
 def make_config(args: argparse.Namespace) -> Config:
     try:
-        platform = PLATFORMS[sys.platform]
+        platform = args.platform or PLATFORMS[sys.platform]
     except KeyError:
         sys.exit(f"Unsupported platform: {sys.platform}")
 
@@ -157,7 +164,7 @@ def find_cibuildwheel(cfg: Config) -> list[str]:
     """Return the command to run cibuildwheel, installing it with uv if needed."""
     override = os.environ.get("CIBUILDWHEEL")
     if override:
-        return [override]
+        return shlex.split(override)
     found = shutil.which("cibuildwheel")
     if found:
         return [found]
@@ -189,6 +196,29 @@ def ccache_settings(use_ccache: bool) -> dict[str, str]:
     }
 
 
+def worktree_version(cfg: Config) -> dict[str, str]:
+    """Version override for sources in a git worktree.
+
+    A worktree's .git file points outside the source tree, so inside the
+    container setuptools-scm cannot find the repository. Compute the version
+    on the host and pass it in instead.
+    """
+    if not (cfg.src_dir / ".git").is_file():
+        return {}
+    uv = shutil.which("uv")
+    if uv is None:
+        print("Source is a git worktree and uv is unavailable to compute its version.", file=sys.stderr)
+        return {}
+    version = subprocess.run(
+        [uv, "tool", "run", "--from", "setuptools-scm", "setuptools-scm"],
+        cwd=cfg.src_dir,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    return {"SETUPTOOLS_SCM_PRETEND_VERSION": version}
+
+
 def linux_environment(cfg: Config) -> dict[str, str]:
     """Settings for the manylinux container.
 
@@ -210,6 +240,11 @@ def linux_environment(cfg: Config) -> dict[str, str]:
             "SKBUILD_CMAKE_DEFINE": f'"{CCACHE_CMAKE_DEFINES}"',
         }
     env["CIBW_ENVIRONMENT_LINUX"] = " ".join(f"{k}={v}" for k, v in container_env.items())
+
+    version_env = worktree_version(cfg)
+    if version_env:
+        env["CIBW_ENVIRONMENT_PASS_LINUX"] = " ".join(version_env)
+        env.update(version_env)
     return env
 
 
