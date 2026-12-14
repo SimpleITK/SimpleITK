@@ -166,6 +166,8 @@ endif()
 #-------------------------------------------------------------------------
 include(sitkCheckRequiredFlags)
 
+include(sitkDeadStrip)
+
 #------------------------------------------------------------------------------
 # BuildName used for dashboard reporting
 #------------------------------------------------------------------------------
@@ -215,6 +217,7 @@ list( APPEND ep_common_list
   CMAKE_CXX_EXTENSIONS
 
   CMAKE_LINKER
+  CMAKE_LINKER_TYPE
 
   CMAKE_EXE_LINKER_FLAGS
   CMAKE_EXE_LINKER_FLAGS_DEBUG
@@ -438,8 +441,7 @@ foreach (_varName ${_varNames})
   endif()
 endforeach()
 
-
-list(APPEND SimpleITK_VARS ExternalData_OBJECT_STORES)
+list(APPEND SimpleITK_VARS ExternalData_OBJECT_STORES USE_GOLD_LINKER)
 
 VariableListToCache( SimpleITK_VARS  ep_simpleitk_cache )
 VariableListToArgs( SimpleITK_VARS  ep_simpleitk_args )
