@@ -66,23 +66,29 @@ Before you start please make sure you have the required `Prerequisites`_ install
 For some environments we have short cuts, scripts, for automated
 building of SimpleITK (see their repository for more details):
 
--  For **Python**: The
-   `scikit-build <https://github.com/scikit-build/scikit-build>`__ based
-   distutils based `setup.py
-   frontend <https://github.com/SimpleITK/SimpleITKPythonPackage>`__ can be
-   used to build, install, and package SimpleITK for Python.
+-  For **Python**: SimpleITK can be built and installed directly from the
+   source repository, or from a source distribution, using ``pip``::
 
--  For the **Anaconda Python** distribution: The recipe and instructions
-   for the SimpleITK build are in `this GitHub
-   repository <https://github.com/SimpleITK/SimpleITKCondaRecipe>`__.
+     pip install .
+
+   The top-level ``pyproject.toml`` uses
+   `scikit-build-core <https://scikit-build-core.readthedocs.io/>`__ to run
+   the SimpleITK SuperBuild, which downloads and compiles ITK and SimpleITK.
+   Python build dependencies (``scikit-build-core`` and
+   ``swig``) are declared in ``pyproject.toml`` and installed automatically by
+   ``pip``.
+
+   Additional CMake options are passed with scikit-build-core's
+   ``cmake.define`` config settings. For example, to also build the
+   SimpleElastix registration framework, which is not enabled by default::
+
+     pip install . --config-settings=cmake.define.SimpleITK_USE_ELASTIX=ON
+
+   Other SimpleITK CMake options can be set the same way.
 
 -  For the **R language** (version 3.3 or greater): A remotes installer and instructions are
    available from `this GitHub
    repository <https://github.com/SimpleITK/SimpleITKRInstaller>`__.
-
--  For the **Lua language** with the Luarocks module deployment system,
-   a SimpleITK rockspec is available at the `Luarocks repository <https://luarocks.org/modules/dave3d/simpleitk>`__
-   or from `this GitHub repository <https://github.com/SimpleITK/SimpleITKLuaRock>`__.
 
 .. _source_code:
 
