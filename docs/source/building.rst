@@ -72,17 +72,9 @@ building of SimpleITK (see their repository for more details):
    frontend <https://github.com/SimpleITK/SimpleITKPythonPackage>`__ can be
    used to build, install, and package SimpleITK for Python.
 
--  For the **Anaconda Python** distribution: The recipe and instructions
-   for the SimpleITK build are in `this GitHub
-   repository <https://github.com/SimpleITK/SimpleITKCondaRecipe>`__.
-
 -  For the **R language** (version 3.3 or greater): A remotes installer and instructions are
    available from `this GitHub
    repository <https://github.com/SimpleITK/SimpleITKRInstaller>`__.
-
--  For the **Lua language** with the Luarocks module deployment system,
-   a SimpleITK rockspec is available at the `Luarocks repository <https://luarocks.org/modules/dave3d/simpleitk>`__
-   or from `this GitHub repository <https://github.com/SimpleITK/SimpleITKLuaRock>`__.
 
 .. _source_code:
 
