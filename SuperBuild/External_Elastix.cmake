@@ -30,6 +30,9 @@ ExternalProject_Add(
   GIT_TAG ${ELASTIX_GIT_TAG}
   UPDATE_COMMAND
     ""
+  PATCH_COMMAND
+    ${CMAKE_COMMAND} -DELASTIX_SOURCE_DIR:PATH=<SOURCE_DIR> -P
+    "${CMAKE_CURRENT_LIST_DIR}/../CMake/sitkElastixPatchMinGWBigObj.cmake"
   SOURCE_DIR ${proj}
   BINARY_DIR ${proj}-build
   CMAKE_GENERATOR ${gen}
