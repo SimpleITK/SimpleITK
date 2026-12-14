@@ -41,6 +41,6 @@ public class elx {
         SimpleITK.writeImage(elastixImageFilter.getResultImage(), args[3]);
 
         // Write parameter file. This example only supports one parameter map and one transform parameter map.
-        SimpleITK.writeParameterFile(elastixImageFilter.getTransformParameterMap().get(0), args[4]);
+        SimpleITK.writeParameterFile(elastixImageFilter.getTransformParameterMaps().get(0), args[4]);
     }
 }

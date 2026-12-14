@@ -39,5 +39,5 @@ elastixImageFilter:Execute()
 SimpleITK.WriteImage(elastixImageFilter:GetResultImage(), arg[4])
 
 -- Write parameter file. This example only supports one parameter map and one transform parameter map.
-parameterMaps = elastixImageFilter:GetTransformParameterMap()
+parameterMaps = elastixImageFilter:GetTransformParameterMaps()
 SimpleITK.WriteParameterFile(parameterMaps[0], arg[5])

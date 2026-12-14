@@ -46,7 +46,7 @@ elastix_image_filter.LogToConsoleOff()
 result_image = elastix_image_filter.Execute()
 
 # Retrieve transform parameter maps from the result
-transform_parameter_maps = elastix_image_filter.GetTransformParameterMap()
+transform_parameter_maps = elastix_image_filter.GetTransformParameterMaps()
 #END_MULTI_STAGE_REGISTRATION
 
 #START_READ_WRITE_PARAMETER_MAP

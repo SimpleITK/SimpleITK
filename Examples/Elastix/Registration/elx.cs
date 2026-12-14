@@ -47,7 +47,7 @@ namespace itk.simple.examples
             SimpleITK.WriteImage(elastixImageFilter.GetResultImage(), args[3]);
 
             // Write parameter file. This example only supports one parameter map and one transform parameter map.
-            SimpleITK.WriteParameterFile(elastixImageFilter.GetTransformParameterMap()[0], args[4]);
+            SimpleITK.WriteParameterFile(elastixImageFilter.GetTransformParameterMaps()[0], args[4]);
         }
     }
 }
