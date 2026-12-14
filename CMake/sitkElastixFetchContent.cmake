@@ -142,7 +142,19 @@ FetchContent_Declare(
   FIND_PACKAGE_ARGS
 )
 
+# GNU as hits the COFF section limit on elxComponentLoader.cxx; Clang
+# switches to big-obj automatically.
+set(_sitk_saved_CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  if(NOT CMAKE_CXX_FLAGS MATCHES "-mbig-obj")
+    string(APPEND CMAKE_CXX_FLAGS " -Wa,-mbig-obj")
+  endif()
+endif()
+
 FetchContent_MakeAvailable(Elastix)
+
+set(CMAKE_CXX_FLAGS "${_sitk_saved_CMAKE_CXX_FLAGS}")
+unset(_sitk_saved_CMAKE_CXX_FLAGS)
 
 # Check if FetchContent used find_package() or fetched from source
 FetchContent_GetProperties(Elastix)

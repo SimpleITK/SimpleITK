@@ -48,7 +48,7 @@ if(MSVC)
   endforeach()
 endif()
 
-if(MINGW)
+if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   list(APPEND SimpleITK_PRIVATE_COMPILE_OPTIONS "-Wa,-mbig-obj")
 endif()
 

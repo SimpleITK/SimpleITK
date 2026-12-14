@@ -24,6 +24,18 @@ if(NOT ${BUILD_SHARED_LIBS})
   )
 endif()
 
+# GNU as hits the COFF section limit on elxComponentLoader.cxx; Clang
+# switches to big-obj automatically.
+if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  if(NOT CMAKE_CXX_FLAGS MATCHES "-mbig-obj")
+    list(
+      APPEND
+      ep_elastix_args
+      "-DCMAKE_CXX_FLAGS:STRING=${CMAKE_CXX_FLAGS} -Wa,-mbig-obj"
+    )
+  endif()
+endif()
+
 ExternalProject_Add(
   ${proj}
   GIT_REPOSITORY ${ELASTIX_GIT_REPOSITORY}
