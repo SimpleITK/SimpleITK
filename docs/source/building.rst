@@ -71,6 +71,18 @@ building of SimpleITK (see their repository for more details):
    and SimpleITK. Build dependencies (``swig``, ``jinja2``, ``pyyaml``, etc.)
    are declared in ``pyproject.toml`` and installed automatically by ``pip``.
 
+   Additional CMake options are passed with scikit-build-core's
+   ``cmake.define`` config settings. For example, to also build the
+   SimpleElastix registration framework, which is not enabled by default::
+
+     pip install . --config-settings=cmake.define.SimpleITK_USE_ELASTIX=ON
+
+   The same setting can be used with ``uv``::
+
+     uv pip install . -C cmake.define.SimpleITK_USE_ELASTIX=ON
+
+   Other SimpleITK CMake options can be set the same way.
+
 -  For the **R language** (version 3.3 or greater): A remotes installer and instructions are
    available from `this GitHub
    repository <https://github.com/SimpleITK/SimpleITKRInstaller>`__.
