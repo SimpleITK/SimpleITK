@@ -53,7 +53,7 @@ main(int argc, char * argv[])
 
   // Retrieve transform parameter maps from the result
   sitk::ElastixImageFilter::ParameterMapVectorType transformParameterMaps =
-    elastixImageFilter.GetTransformParameterMap();
+    elastixImageFilter.GetTransformParameterMaps();
   // END_MULTI_STAGE_REGISTRATION
 
   // START_READ_WRITE_PARAMETER_MAP

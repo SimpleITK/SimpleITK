@@ -58,7 +58,7 @@ elastixImageFilter:LogToConsoleOff()
 resultImage = elastixImageFilter:Execute()
 
 -- Retrieve transform parameter maps from the result
-transformParameterMaps = elastixImageFilter:GetTransformParameterMap()
+transformParameterMaps = elastixImageFilter:GetTransformParameterMaps()
 --END_MULTI_STAGE_REGISTRATION
 
 --START_READ_WRITE_PARAMETER_MAP

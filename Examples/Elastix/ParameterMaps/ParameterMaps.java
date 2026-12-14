@@ -56,7 +56,7 @@ public class ParameterMaps {
         Image resultImage = elastixImageFilter.execute();
 
         // Retrieve transform parameter maps from the result
-        VectorOfParameterMap transformParameterMaps = elastixImageFilter.getTransformParameterMap();
+        VectorOfParameterMap transformParameterMaps = elastixImageFilter.getTransformParameterMaps();
         //END_MULTI_STAGE_REGISTRATION
 
         //START_READ_WRITE_PARAMETER_MAP

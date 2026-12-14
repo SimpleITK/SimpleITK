@@ -38,4 +38,4 @@ sitk.WriteImage(elastix_image_filter.GetResultImage(), sys.argv[4])
 
 # Write parameter file
 # This example only supports one parameter map and one transform parameter map
-sitk.WriteParameterFile(elastix_image_filter.GetTransformParameterMap()[0], sys.argv[5])
+sitk.WriteParameterFile(elastix_image_filter.GetTransformParameterMaps()[0], sys.argv[5])
