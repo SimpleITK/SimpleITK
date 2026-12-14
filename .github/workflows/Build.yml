@@ -98,6 +98,7 @@ jobs:
               WRAP_PYTHON:BOOL=ON
               WRAP_JAVA:BOOL=ON
               CMAKE_LINKER_TYPE:STRING=GOLD
+              SimpleITK_USE_ELASTIX:BOOL=OFF
               CMAKE_C_COMPILER_LAUNCHER:STRING=ccache
               CMAKE_CXX_COMPILER_LAUNCHER:STRING=ccache
           - os: ubuntu-24.04-arm
@@ -109,6 +110,7 @@ jobs:
               WRAP_PYTHON:BOOL=ON
               WRAP_JAVA:BOOL=ON
               ITK_USE_BUILD_DIR:BOOL=ON
+              SimpleITK_USE_ELASTIX:BOOL=OFF
               CMAKE_C_COMPILER_LAUNCHER:STRING=ccache
               CMAKE_CXX_COMPILER_LAUNCHER:STRING=ccache
           - os: macos-15
@@ -122,6 +124,7 @@ jobs:
               WRAP_R:BOOL=ON
               WRAP_PYTHON:BOOL=ON
               WRAP_CSHARP:BOOL=OFF
+              SimpleITK_USE_ELASTIX:BOOL=OFF
               CMAKE_C_COMPILER_LAUNCHER:STRING=ccache
               CMAKE_CXX_COMPILER_LAUNCHER:STRING=ccache
           - os: windows-2022
@@ -134,6 +137,7 @@ jobs:
               WRAP_PYTHON:BOOL=ON
               WRAP_JAVA:BOOL=ON
               WRAP_CSHARP:BOOL=ON
+              SimpleITK_USE_ELASTIX:BOOL=OFF
               CXXFLAGS:STRING=/MP
     steps:
     - uses: actions/checkout@v7.0.1
