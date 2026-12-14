@@ -2236,3 +2236,5 @@ yz
 zz
 zzz
 segfault
+pyproject
+toml
