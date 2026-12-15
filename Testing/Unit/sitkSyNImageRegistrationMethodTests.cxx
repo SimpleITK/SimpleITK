@@ -372,6 +372,33 @@ TEST_F(sitkSyNRegistrationMethodTest, Exceptions)
 }
 
 
+TEST_F(sitkSyNRegistrationMethodTest, ConvergenceWindowSizeTooSmall)
+{
+  sitk::SyNImageRegistrationMethod R;
+  R.SetShrinkFactorsPerLevel({ 4 });
+  R.SetSmoothingSigmasPerLevel({ 1.0 });
+  R.SetNumberOfIterationsPerLevel({ 2 });
+
+  // ITK divides by the window size minus one, so 0 and 1 are not usable.
+  for (const unsigned int windowSize : { 0u, 1u })
+  {
+    R.SetConvergenceWindowSize(windowSize);
+    try
+    {
+      R.Execute(fixed, moving);
+      FAIL() << "Expected an exception for window size " << windowSize;
+    }
+    catch (const sitk::GenericException & e)
+    {
+      EXPECT_NE(std::string::npos, std::string(e.what()).find("convergence window size must be at least 2"));
+    }
+  }
+
+  R.SetConvergenceWindowSize(2);
+  EXPECT_NO_THROW(R.Execute(fixed, moving));
+}
+
+
 TEST(Registration, SyNImageRegistrationMethod_3D)
 {
   auto makeBlob = [](const std::vector<double> & center) {

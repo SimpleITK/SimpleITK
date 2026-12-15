@@ -389,6 +389,10 @@ SyNImageRegistrationMethod::ExecuteInternal(const Image & inFixed, const Image &
   {
     sitkExceptionMacro("Number of per level parameters for shrink factors and number of iterations don't match!");
   }
+  if (m_ConvergenceWindowSize < 2)
+  {
+    sitkExceptionMacro("The convergence window size must be at least 2, but it is " << m_ConvergenceWindowSize << "!");
+  }
   registration->SetNumberOfLevels(numberOfLevels);
 
   auto itkSamplingStrategy =
