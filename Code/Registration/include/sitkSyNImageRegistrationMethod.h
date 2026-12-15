@@ -434,7 +434,8 @@ public:
    * level stops when this value drops below the threshold, which
    * includes any negative value, so a level ends as soon as the
    * metric stops improving over the window. The defaults are 1e-6
-   * and 10.
+   * and 10. The window size must be at least 2; Execute throws
+   * otherwise.
    *
    * \sa itk::SyNImageRegistrationMethod::SetConvergenceThreshold
    * \sa itk::SyNImageRegistrationMethod::SetConvergenceWindowSize
