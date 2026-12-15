@@ -98,6 +98,8 @@ else()
 endif()
 
 if(SKBUILD)
+  # scikit-build-core reports a requested abi3t build (PEP 803) with both
+  # SKBUILD_SABI_VERSION and Py_TARGET_ABI3T.
   if(SKBUILD_SABI_VERSION MATCHES "^3\\.[0-9]+$")
     set(SimpleITK_PYTHON_USE_LIMITED_API ON)
   elseif(SKBUILD_SABI_VERSION STREQUAL "")
@@ -117,7 +119,24 @@ else()
   mark_as_advanced(SimpleITK_PYTHON_USE_LIMITED_API)
 endif()
 
-if(
+# On free-threaded Python the limited API is the free-threaded stable ABI
+# (abi3t, PEP 803), available from Python 3.15 and SWIG 4.6.0.
+if(SimpleITK_PYTHON_USE_LIMITED_API AND _SimpleITK_PYTHON_SOABI_FREE_THREADED)
+  set(_SimpleITK_PYTHON_USE_ABI3T ON)
+else()
+  set(_SimpleITK_PYTHON_USE_ABI3T OFF)
+endif()
+
+if(_SimpleITK_PYTHON_USE_ABI3T)
+  if(Python_VERSION VERSION_LESS "3.15.0" OR SWIG_VERSION VERSION_LESS "4.6.0")
+    message(
+      FATAL_ERROR
+      "The Python limited API for free-threaded Python (abi3t) requires "
+      "Python >= 3.15 and SWIG >= 4.6.0 (found Python ${Python_VERSION}, "
+      "SWIG ${SWIG_VERSION}). Set SimpleITK_PYTHON_USE_LIMITED_API=OFF."
+    )
+  endif()
+elseif(
   SimpleITK_PYTHON_USE_LIMITED_API
   AND
     NOT
@@ -126,16 +145,6 @@ if(
   message(WARNING "SWIG_VERSION (>=4.2.0): ${SWIG_VERSION}")
   message(WARNING "Python_VERSION (>=3.11.0): ${Python_VERSION}")
   message(WARNING "CMAKE_VERSION (>=3.26): ${CMAKE_VERSION}")
-
-  if(_SimpleITK_PYTHON_SOABI_FREE_THREADED)
-    message(
-      FATAL_ERROR
-      "Python limited API is not supported for free-threaded Python "
-      "(detected SOABI: '${Python_SOABI}'); the free-threaded headers do not "
-      "declare symbols required under the Py_LIMITED_API pin used here. "
-      "Set SimpleITK_PYTHON_USE_LIMITED_API=OFF."
-    )
-  endif()
   message(
     FATAL_ERROR
     "Python limited API is not supported for this Python version and SWIG version."
@@ -269,11 +278,21 @@ if(SimpleITK_PYTHON_USE_LIMITED_API)
   # https://docs.python.org/3/c-api/stable.html
 
   sitk_target_link_libraries_with_dynamic_lookup( ${SWIG_MODULE_SimpleITKPython_TARGET_NAME} Python::SABIModule)
-  target_compile_definitions(
-    ${SWIG_MODULE_SimpleITKPython_TARGET_NAME}
-    PRIVATE
-      -DPy_LIMITED_API=${SITK_PYTHON_ABI_VER_HEX}
-  )
+  if(_SimpleITK_PYTHON_USE_ABI3T)
+    # Selects abi3t, which makes PyObject opaque; SWIG emits the matching
+    # PyModExport_<name> entry point.
+    target_compile_definitions(
+      ${SWIG_MODULE_SimpleITKPython_TARGET_NAME}
+      PRIVATE
+        -DPy_TARGET_ABI3T=${SITK_PYTHON_ABI_VER_HEX}
+    )
+  else()
+    target_compile_definitions(
+      ${SWIG_MODULE_SimpleITKPython_TARGET_NAME}
+      PRIVATE
+        -DPy_LIMITED_API=${SITK_PYTHON_ABI_VER_HEX}
+    )
+  endif()
 
   message(
     STATUS
@@ -427,9 +446,16 @@ include(sitkPythonDistribution)
 set(PYPROJECT_TOML_EXTRA "")
 
 if(SimpleITK_PYTHON_USE_LIMITED_API)
+  # abi3t wheels carry the combined abi3.abi3t tag, so they also load on
+  # GIL-enabled Python.
+  if(_SimpleITK_PYTHON_USE_ABI3T)
+    set(_SITK_WHEEL_PY_API "cp3${_SABI_MINOR}.cp3${_SABI_MINOR}t")
+  else()
+    set(_SITK_WHEEL_PY_API "cp3${_SABI_MINOR}")
+  endif()
   set(
     PYPROJECT_TOML_EXTRA
-    "${PYPROJECT_TOML_EXTRA}\nwheel.py-api = \"cp3${_SABI_MINOR}\"\n"
+    "${PYPROJECT_TOML_EXTRA}\nwheel.py-api = \"${_SITK_WHEEL_PY_API}\"\n"
   )
 endif()
 
