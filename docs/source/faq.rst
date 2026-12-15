@@ -35,8 +35,13 @@ for your Python version you can :ref:`build it on your own<building_simpleitk>`.
 How do I use the SimpleElastix framework in SimpleITK?
 ------------------------------------------------------
 
-SimpleITK binary distributions do not include the SimpleElastix framework. To use
-the version of SimpleElastix included in SimpleITK, you will need to
+As of SimpleITK 2.6.0, the SimpleElastix framework is included in the binary distributions of SimpleITK.
+
+When building SimpleITK from source, SimpleElastix is not enabled by default. To use it
+with Python, pass the option to ``pip`` as described in
+:ref:`building_simpleitk`, for example
+``pip install . --config-settings=cmake.define.SimpleITK_USE_ELASTIX=ON``.
+For other languages, or when building directly with CMake, you will need to
 :ref:`build it on your local machine <building_simpleitk>`
 using the SuperBuild configuration and turn on the SimpleITK_USE_ELASTIX flag in
 addition to the relevant WRAP_LANGUAGE flags for the desired programming languages.
