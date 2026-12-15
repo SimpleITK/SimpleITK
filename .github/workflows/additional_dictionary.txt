@@ -2284,3 +2284,5 @@ yz
 zorder
 zz
 zzz
+winsorize
+winsorizes

@@ -108,6 +108,11 @@ public:
 
   /** \brief Set and get the interpolator used to evaluate the images.
    *
+   * With DownsampleImagesForMetricDerivatives on, the default, ITK
+   * first resamples both images onto the virtual domain of each level
+   * with a linear interpolator and evaluates the metric at the grid
+   * points, so this setting has little effect unless that option is off.
+   *
    * @{
    */
   InterpolatorEnum
@@ -135,7 +140,15 @@ public:
    *
    * If inPlace is true, the transform object passed is the one
    * modified during registration and returned by Execute. Otherwise
-   * a copy is made and the passed object is left unchanged.
+   * a copy is made and the passed object is left unchanged. In place
+   * is the default, so calling Execute again resumes from the previous
+   * result.
+   *
+   * A displacement field without an inverse is inverted before the
+   * run with itk::InvertDisplacementFieldImageFilter, using at most 20
+   * iterations and a mean and maximum error tolerance of 0.001 and 0.1
+   * voxels. These values cannot be changed; set the inverse field
+   * on the transform to use another one.
    *
    * \sa itk::ImageRegistrationMethodv4::SetInitialTransform
    * @{
@@ -562,7 +575,9 @@ public:
    * GetCurrentIteration is the number of iterations completed at the
    * current level. GetMetricValue is the mean of the two half-way
    * metric values of the last iteration. GetConvergenceValue is the
-   * windowed convergence value described at SetConvergenceThreshold.
+   * windowed convergence value described at SetConvergenceThreshold;
+   * it is DBL_MAX until the window fills, which includes after a run
+   * whose last level ended in fewer iterations than the window size.
    * @{
    */
   unsigned int
@@ -576,7 +591,8 @@ public:
   /** @} */
 
   /** \brief Number of points in the virtual domain used by the last
-   * metric evaluation.
+   * metric evaluation. Only the fixed-to-middle half of the last
+   * iteration is reported, not both halves.
    *
    * \sa itk::ImageToImageMetricv4::GetNumberOfValidPoints
    */
