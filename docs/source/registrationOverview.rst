@@ -268,17 +268,28 @@ transform stage. SimpleITK provides it in the `SyNImageRegistrationMethod
 <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1SyNImageRegistrationMethod.html>`_
 class, a driver for ``itk::SyNImageRegistrationMethod``. Both images are
 deformed toward a virtual midpoint by displacement field transforms with
-explicit inverses, so the result is symmetric and invertible.
+explicit inverses, so a run that starts from an identity field produces a
+symmetric, invertible result. A run that starts from a nonzero initial field is
+symmetric only in the update that it adds.
 
-The class shares the similarity metric, mask, sampling, and multi-resolution
-settings of the ImageRegistrationMethod, but has no optimizer. The
+The class has the same similarity metric, mask, sampling, and multi-resolution
+setters as the ImageRegistrationMethod, but no optimizer. Two defaults differ:
+smoothing sigmas are in voxels unless
+``SmoothingSigmasAreSpecifiedInPhysicalUnitsOn`` is called, where the
+ImageRegistrationMethod uses physical units, and
+``SetMetricAsMattesMutualInformation`` uses 32 histogram bins, not 50. The
 per-iteration step is controlled by ``SetLearningRate`` (the ANTs gradient
 step), ``SetGaussianSmoothingVarianceForTheUpdateField``, and
 ``SetGaussianSmoothingVarianceForTheTotalField`` (the three ``SyN[...]``
 parameters of ``antsRegistration``), with ``SetNumberOfIterationsPerLevel``,
 ``SetConvergenceThreshold``, and ``SetConvergenceWindowSize`` deciding when
-each level stops. The defaults are those of the ``antsRegistrationSyN.sh``
-script.
+each level stops. The numeric defaults are those of the
+``antsRegistrationSyN.sh`` script. Two things in that script are not
+reproduced: it builds the shrink factors of each level from the image spacing,
+while SimpleITK applies the same factor to every axis, so the pyramid differs
+on images with anisotropic spacing; and it winsorizes the image intensities
+(``--winsorize-image-intensities [0.005,0.995]``) before registering, which is
+left to the caller.
 
 ``Execute`` returns a DisplacementFieldTransform mapping the fixed image domain
 to the moving image domain with its inverse field set. A rigid or affine
