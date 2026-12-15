@@ -55,6 +55,13 @@ Matrices are represented as a single dimensional vector with the entries in row 
 	\end{bmatrix}
 
 
+The Python ``Image`` dictionary interface follows ``itk.Image`` where the two differ from the conventions above. The
+direction keys, ``direction_xyz`` and its NumPy-order counterpart, return a square matrix, not a row major vector. The setters
+of the order-explicit keys check the length instead of ignoring extra elements: the origin, spacing, and index keys need exactly one value for each
+dimension, and a direction needs :math:`d^2` values, or a :math:`d \times d` matrix, for :math:`d` dimensions. Anything else
+raises a ``ValueError``.
+
+
 Image Regions as Index and Size
 ...............................
 
