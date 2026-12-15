@@ -399,6 +399,57 @@ TEST_F(sitkSyNRegistrationMethodTest, ConvergenceWindowSizeTooSmall)
 }
 
 
+TEST_F(sitkSyNRegistrationMethodTest, MovingInitialTransform)
+{
+  // A rotation about the image center, followed by the translation of the
+  // fixture. The rotation does not commute with the translation, so the
+  // order of the composite below is checked, not only the final fit.
+  const std::vector<double> center{ 0.5 * fixed.GetSize()[0] * fixed.GetSpacing()[0],
+                                    0.5 * fixed.GetSize()[1] * fixed.GetSpacing()[1] };
+  const double              angle = 0.6;
+  const std::vector<double> rotation{ std::cos(angle), -std::sin(angle), std::sin(angle), std::cos(angle) };
+  const std::vector<double> inverseRotation{ std::cos(angle), std::sin(angle), -std::sin(angle), std::cos(angle) };
+
+  // The initial transform maps fixed points toward the moving image.
+  sitk::AffineTransform initial(rotation, { 0.0, 0.0 }, center);
+
+  // moving2(q) = fixed(initial^-1(q) + shift), built without a composite.
+  sitk::AffineTransform builder(inverseRotation, shift, center);
+  sitk::Image           moving2 = sitk::Resample(fixed, fixed, builder, sitk::sitkLinear, 0.0);
+
+  sitk::SyNImageRegistrationMethod R;
+  R.SetShrinkFactorsPerLevel({ 4, 2, 1 });
+  R.SetSmoothingSigmasPerLevel({ 2.0, 1.0, 0.0 });
+  R.SetNumberOfIterationsPerLevel({ 40, 30, 20 });
+  R.SetMovingInitialTransform(initial);
+  sitk::DisplacementFieldTransform tx = R.Execute(fixed, moving2);
+
+  // The result is the residual after the initial transform: apply it first,
+  // then the initial transform, as documented in the registration overview.
+  sitk::CompositeTransform composite(2);
+  composite.AddTransform(initial);
+  composite.AddTransform(tx);
+
+  const double before = MeanSquaredDifference(fixed, sitk::Resample(moving2, fixed, initial, sitk::sitkLinear, 0.0));
+  const double after = MeanSquaredDifference(fixed, sitk::Resample(moving2, fixed, composite, sitk::sitkLinear, 0.0));
+  std::cout << "MSD before: " << before << " after: " << after << std::endl;
+  EXPECT_LT(after, 0.25 * before);
+
+  // fixed point p corresponds to initial(p - shift).
+  for (const auto & p : { std::vector<double>{ 100.0, 120.0 }, std::vector<double>{ 80.0, 150.0 } })
+  {
+    const std::vector<double> expected = initial.TransformPoint({ p[0] - shift[0], p[1] - shift[1] });
+    const std::vector<double> actual = composite.TransformPoint(p);
+    EXPECT_NEAR(expected[0], actual[0], 0.6);
+    EXPECT_NEAR(expected[1], actual[1], 0.6);
+
+    // Applying the initial transform first lands far from the expected point.
+    const std::vector<double> swapped = tx.TransformPoint(initial.TransformPoint(p));
+    EXPECT_GT(std::hypot(expected[0] - swapped[0], expected[1] - swapped[1]), 1.5);
+  }
+}
+
+
 TEST(Registration, SyNImageRegistrationMethod_3D)
 {
   auto makeBlob = [](const std::vector<double> & center) {
