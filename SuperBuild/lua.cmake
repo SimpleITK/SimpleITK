@@ -1,4 +1,4 @@
-cmake_minimum_required ( VERSION 3.16.3 FATAL_ERROR )
+cmake_minimum_required ( VERSION 3.19.0...3.28 FATAL_ERROR )
 
 project (LUA C)
 
