@@ -19,3 +19,6 @@ cmake-build*
 /Wrapping/Python/SimpleITK/_version.py
 .claude/worktrees/
 .claude/settings.local.json
+
+# Developer-local CMake presets
+CMakeUserPresets.json
