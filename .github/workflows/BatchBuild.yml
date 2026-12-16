@@ -157,10 +157,10 @@ jobs:
               WRAP_RUBY:BOOL=ON
               WRAP_DEFAULT:BOOL=OFF
 
-          - os: macos-15
+          - os: macos-26
             cmake-build-type: "Release"
             cmake-generator: "Ninja"
-            xcode-version: 16.4
+            xcode-version: "26.0"
             use-superbuild: true
             ctest-cache: |
               WRAP_PYTHON:BOOL=ON
@@ -170,16 +170,16 @@ jobs:
             cmake-build-type: "Release"
             cmake-generator: "Ninja"
             use-superbuild: false
-            xcode-version: 16.0
+            xcode-version: "16.0"
             python-version: "3.10"
             ctest-cache: |
               WRAP_PYTHON:BOOL=ON
               CMAKE_OSX_ARCHITECTURES:STRING=x86_64
 
-          - os: macos-15
+          - os: macos-26
             cmake-build-type: "MinSizeRel"
             cmake-generator: "Ninja"
-            xcode-version: 16.2
+            xcode-version: "26.3"
             python-version: "3.13"
             use-superbuild: true
             ctest-cache: |
