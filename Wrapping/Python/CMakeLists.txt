@@ -111,7 +111,7 @@ if(SKBUILD)
 else()
   option(
     SimpleITK_PYTHON_USE_LIMITED_API
-    "Use Python limited API, for minor version compatibility."
+    "Use Python limited API, for minor version compatibility. The targeted version is SimpleITK_PYTHON_LIMITED_API_MINOR."
     ${_SimpleITK_PYTHON_USE_LIMITED_API_DEFAULT}
   )
   mark_as_advanced(SimpleITK_PYTHON_USE_LIMITED_API)
@@ -156,12 +156,22 @@ endif()
 if(SimpleITK_PYTHON_USE_LIMITED_API)
   if(SKBUILD AND SKBUILD_SABI_VERSION MATCHES "^3\\.([0-9]+)$")
     set(_SABI_MINOR "${CMAKE_MATCH_1}")
-  elseif(DEFINED Python_VERSION_MINOR AND NOT Python_VERSION_MINOR STREQUAL "")
-    set(_SABI_MINOR "${Python_VERSION_MINOR}")
   else()
+    # Independent of the building interpreter so wheels keep the broad
+    # cp311-abi3 compatibility.
+    set(
+      SimpleITK_PYTHON_LIMITED_API_MINOR
+      "11"
+      CACHE STRING
+      "Python 3.<minor> limited API (stable ABI) version targeted by the module."
+    )
+    mark_as_advanced(SimpleITK_PYTHON_LIMITED_API_MINOR)
+    set(_SABI_MINOR "${SimpleITK_PYTHON_LIMITED_API_MINOR}")
+  endif()
+  if(NOT _SABI_MINOR MATCHES "^[0-9]+$")
     message(
       FATAL_ERROR
-      "Unable to determine the Python limited API minor version."
+      "Invalid Python limited API minor version: '${_SABI_MINOR}'."
     )
   endif()
   # Py_buffer is only in the Limited API from 3.11.
@@ -169,6 +179,12 @@ if(SimpleITK_PYTHON_USE_LIMITED_API)
     message(
       FATAL_ERROR
       "Python limited API target 3.${_SABI_MINOR} is not supported; 3.11 or newer is required."
+    )
+  endif()
+  if(_SABI_MINOR GREATER Python_VERSION_MINOR)
+    message(
+      FATAL_ERROR
+      "Python limited API target 3.${_SABI_MINOR} is newer than the Python being built against (${Python_VERSION})."
     )
   endif()
   # PEP 384: Py_LIMITED_API is 0x03MM0000 for Python 3.MM.
