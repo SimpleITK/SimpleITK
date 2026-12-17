@@ -110,12 +110,10 @@ jobs:
               ITK_USE_BUILD_DIR:BOOL=ON
               CMAKE_C_COMPILER_LAUNCHER:STRING=ccache
               CMAKE_CXX_COMPILER_LAUNCHER:STRING=ccache
-          - os: macos-15
-            name: macos-x86_64-python-r
+          - os: macos-15-intel
+            name: macos-15-intel-python-r
             cmake-build-type: "Release"
             cmake-generator: "Ninja"
-            cmake_osx_architectures: "x86_64"
-            r_version: "4.4"
             use-ccache: true
             ctest-cache: |
               WRAP_R:BOOL=ON
