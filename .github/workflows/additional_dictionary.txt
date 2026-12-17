@@ -883,6 +883,8 @@ anisotropically
 anisotropy
 ansi
 antisymmetric
+antsRegistration
+antsRegistrationSyN
 apache
 api
 apis
@@ -2282,3 +2284,5 @@ yz
 zorder
 zz
 zzz
+winsorize
+winsorizes
