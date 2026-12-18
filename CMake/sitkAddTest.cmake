@@ -492,3 +492,47 @@ function(sitk_add_csharp_test name csharp_file)
         CSharp
   )
 endfunction()
+
+#
+# This is a function which compiles the program and set up the
+# enviroment for executing modern .NET (dotnet SDK) examples and tests.
+#
+function(sitk_add_dotnet_test name csharp_file)
+  if(NOT WRAP_DOTNET)
+    return()
+  endif()
+
+  # the root is with out extension or path
+  get_filename_component(DOTNET_TEST_EXECUTABLE ${csharp_file} NAME_WE)
+
+  # make sure the executable has DotNet in it, distinguishing it from the
+  # same-named CSharp executable when both wrappers are built together
+  if(NOT DOTNET_TEST_EXECUTABLE MATCHES "DotNet")
+    set(DOTNET_TEST_EXECUTABLE "DotNet${DOTNET_TEST_EXECUTABLE}")
+  endif()
+
+  if(NOT TARGET "${DOTNET_TEST_EXECUTABLE}")
+    # add the target to compile the test
+    dotnet_add_executable(
+      "${DOTNET_TEST_EXECUTABLE}"
+      "${DOTNET_MANAGED_ASSEMBLY}"
+      ${csharp_file}
+    )
+  endif()
+
+  add_dependencies("${DOTNET_TEST_EXECUTABLE}" SimpleITKDotNetManaged)
+
+  sitk_add_test(
+    NAME DotNet.${name}
+    COMMAND
+      "${DOTNET_INTERPRETER}"
+      "${DOTNET_BINARY_DIRECTORY}/${DOTNET_TEST_EXECUTABLE}.dll" ${ARGN}
+  )
+  set_property(
+    TEST
+      DotNet.${name}
+    PROPERTY
+      LABELS
+        DotNet
+  )
+endfunction()

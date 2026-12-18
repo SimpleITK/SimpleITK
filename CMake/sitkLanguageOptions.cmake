@@ -337,6 +337,29 @@ if(WRAP_CSHARP)
 endif()
 
 #-----------------------------------------------------------
+#  DotNet (modern, post .NET Framework SDK; independent of WRAP_CSHARP)
+
+sitklanguageshoulddofindpackage( DOTNET )
+
+if(_do_find_package)
+  find_package(DotNet ${_find_package_extra_args})
+
+  set(WRAP_DOTNET_DEFAULT ${DOTNET_FOUND})
+endif()
+
+option(WRAP_DOTNET "Wrap modern .NET (dotnet SDK)" ${WRAP_DOTNET_DEFAULT})
+
+if(WRAP_DOTNET)
+  list(
+    APPEND
+    SITK_LANGUAGES_VARS
+    DOTNET_EXECUTABLE
+    DOTNET_VERSION
+    DOTNET_TARGET_FRAMEWORKS
+  )
+endif()
+
+#-----------------------------------------------------------
 #  R
 
 sitklanguageshoulddofindpackage( R )
