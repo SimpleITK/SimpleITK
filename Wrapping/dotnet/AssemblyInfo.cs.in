@@ -1,0 +1,33 @@
+#region Copyright NumFOCUS
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0.txt
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+#endregion
+
+using System.Reflection;
+using System.Runtime.CompilerServices;
+
+[assembly: AssemblyVersion("@SimpleITK_VERSION_DOTNET_AssemblyVersion@")]
+[assembly: AssemblyTitle("@PROJECT_NAME@ .NET wrapper @SimpleITK_VERSION@")]
+[assembly: AssemblyCopyright("Copyright NumFOCUS, Apache License, Version 2.0")]
+[assembly: AssemblyDescription("@PROJECT_NAME@ .NET wrapper @SimpleITK_VERSION@, compiled with dotnet SDK @DOTNET_VERSION@ for @DOTNET_TARGET_FRAMEWORKS@, using ITK @ITK_VERSION_MAJOR@.@ITK_VERSION_MINOR@.@ITK_VERSION_PATCH@")]
+[assembly: AssemblyCompany("Insight Software Consortium")]
+[assembly: AssemblyFileVersion("@SimpleITK_VERSION@")]
+[assembly: AssemblyCulture("")]
+[assembly: AssemblyTrademark("@PROJECT_NAME@")]
+[assembly: AssemblyProduct("@PROJECT_NAME@")]
+[assembly: AssemblyInformationalVersion("@SimpleITK_VERSION@")]
+[assembly: AssemblyConfiguration("")]
+[assembly: AssemblyDelaySign(false)]
+[assembly: AssemblyKeyName("")]
+[assembly: AssemblyKeyFile("")]

@@ -1,0 +1,10 @@
+{
+  "runtimeOptions": {
+    "tfm": "@DOTNET_RUNTIMECONFIG_TFM@",
+    "framework": {
+      "name": "Microsoft.NETCore.App",
+      "version": "@DOTNET_RUNTIMECONFIG_VERSION@"
+    },
+    "rollForward": "latestMinor"
+  }
+}

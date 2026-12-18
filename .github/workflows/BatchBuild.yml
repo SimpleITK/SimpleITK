@@ -89,6 +89,7 @@ jobs:
             ctest-cache: |
               SimpleITK_USE_ELASTIX:BOOL=ON
               WRAP_CSHARP:BOOL=ON
+              WRAP_DOTNET:BOOL=ON
               WRAP_PYTHON:BOOL=ON
               WRAP_JAVA:BOOL=ON
               ITK_USE_BUILD_DIR:BOOL=ON
@@ -203,6 +204,13 @@ jobs:
         uses: r-lib/actions/setup-r@v2
         with:
           r-version: ${{ matrix.r-version || env.DEFAULT_R_VERSION }}
+      - name: Setup .NET SDK
+        if: contains(matrix.ctest-cache, 'WRAP_DOTNET')
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
       - name: Set up Python ${{ matrix.python-version || env.DEFAULT_PYTHON_VERSION }}
         uses: actions/setup-python@v7
         id: cpy

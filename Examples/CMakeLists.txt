@@ -73,5 +73,6 @@ if(BUILD_TESTING)
 
   add_language_subdirectory( Java )
   add_language_subdirectory( CSharp )
+  add_language_subdirectory( dotnet )
   add_language_subdirectory( Python )
 endif()
