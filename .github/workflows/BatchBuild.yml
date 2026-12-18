@@ -58,6 +58,7 @@ jobs:
               CMAKE_CXX_VISIBILITY_PRESET:STRING=hidden
               CMAKE_VISIBILITY_INLINES_HIDDEN:BOOL=ON
               CMAKE_OSX_ARCHITECTURES:STRING=x86_64
+              SimpleITK_USE_ELASTIX:BOOL=ON
 
           - os: windows-2022
             cmake-build-type: "MinSizeRel"
@@ -67,6 +68,7 @@ jobs:
             cmake-generator-platform: x64
             ctest-cache: |
               BUILD_EXAMPLES:BOOL=ON
+              SimpleITK_USE_ELASTIX:BOOL=OFF
               CXXFLAGS:STRING= /wd4251 /MP
 
           - os: windows-2022
@@ -79,6 +81,7 @@ jobs:
               WRAP_DEFAULT:BOOL=OFF
               CXXFLAGS:STRING= /wd4251 /MP
               BUILD_SHARED_LIBS:BOOL=ON
+              SimpleITK_USE_ELASTIX:BOOL=OFF
 
           - os: windows-2022
             cmake-build-type: "Release"
@@ -137,6 +140,7 @@ jobs:
             use-superbuild: true
             ctest-cache: |
               ITK_GIT_TAG:STRING=main
+              SimpleITK_USE_ELASTIX:BOOL=OFF
 
           - os: ubuntu-22.04
             cmake-build-type: "Release"
@@ -146,6 +150,7 @@ jobs:
             CC: "gcc-10"
             ctest-cache: |
               WRAP_DEFAULT:BOOL=OFF
+              SimpleITK_USE_ELASTIX:BOOL=OFF
 
           - os: ubuntu-22.04
             cmake-build-type: "Release"
@@ -155,6 +160,7 @@ jobs:
             use-superbuild: true
             ctest-cache: |
               WRAP_RUBY:BOOL=ON
+              SimpleITK_USE_ELASTIX:BOOL=OFF
               WRAP_DEFAULT:BOOL=OFF
 
           - os: macos-15
@@ -165,6 +171,7 @@ jobs:
             ctest-cache: |
               WRAP_PYTHON:BOOL=ON
               WRAP_R:BOOL=ON
+              SimpleITK_USE_ELASTIX:BOOL=OFF
 
           - os: macos-15
             cmake-build-type: "Release"
@@ -174,6 +181,7 @@ jobs:
             python-version: "3.10"
             ctest-cache: |
               WRAP_PYTHON:BOOL=ON
+              SimpleITK_USE_ELASTIX:BOOL=OFF
 
           - os: macos-15
             cmake-build-type: "MinSizeRel"
@@ -184,6 +192,7 @@ jobs:
             ctest-cache: |
               WRAP_PYTHON:BOOL=ON
               WRAP_JAVA:BOOL=ON
+              SimpleITK_USE_ELASTIX:BOOL=OFF
 
     steps:
       - uses: actions/checkout@v7.0.1
