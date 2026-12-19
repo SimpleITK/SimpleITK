@@ -20,6 +20,7 @@ import pytest
 import sys
 import gc
 import SimpleITK as sitk
+from SimpleITK._SimpleITK import ImageBuffer
 
 # Check Python version for buffer protocol support
 BUFFER_PROTOCOL_AVAILABLE = sys.version_info >= (3, 12)
@@ -395,3 +396,124 @@ class TestNumpyIntegration:
         # Copy should be writeable
         assert copy.flags['WRITEABLE'], "Copy should be writeable"
         assert not view.flags['WRITEABLE'], "View should be read-only"
+
+
+# ============================================================================
+# View lifetime with copy-on-write sharing
+# ============================================================================
+
+def _view_via_buffer_protocol(img):
+    return memoryview(img)
+
+
+def _view_via_image_buffer(img):
+    return memoryview(ImageBuffer(img))
+
+
+def _view_via_array_interface(img):
+    return img.__array_interface__['data']
+
+
+_view_factories = [
+    pytest.param(
+        _view_via_buffer_protocol,
+        marks=pytest.mark.skipif(not BUFFER_PROTOCOL_AVAILABLE, reason="Requires Python 3.12+"),
+        id="buffer_protocol",
+    ),
+    pytest.param(_view_via_image_buffer, id="image_buffer"),
+    pytest.param(_view_via_array_interface, id="array_interface"),
+]
+
+
+@pytest.mark.parametrize("make_view", _view_factories)
+class TestViewCopyOnWrite:
+    """A view holds a copy-on-write copy of the image, so it is a valid snapshot."""
+
+    @staticmethod
+    def _image():
+        img = sitk.Image([16, 16], sitk.sitkUInt8)
+        img += 5
+        return img
+
+    def test_view_holds_copy_on_write_image(self, make_view):
+        img = self._image()
+        assert img.IsUnique()
+
+        view = make_view(img)
+        assert not img.IsUnique(), "view should hold a copy-on-write copy of the image"
+
+        del view
+        gc.collect()
+        assert img.IsUnique(), "releasing the view should release the copy"
+
+    @pytest.mark.parametrize("modify", [
+        pytest.param(lambda img: img.SetPixel([0, 0], 1), id="SetPixel"),
+        pytest.param(lambda img: img.__setitem__([0, 0], 1), id="setitem"),
+        pytest.param(lambda img: img.__iadd__(3), id="iadd"),
+    ])
+    def test_view_is_snapshot_after_modification(self, make_view, modify):
+        img = self._image()
+        view = make_view(img)
+        expected = bytes(view)
+
+        modify(img)
+
+        assert bytes(view) == expected, "view should not reflect modifications of the image"
+        assert img.IsUnique()
+
+    def test_view_valid_after_copy_released(self, make_view):
+        """Modify an image sharing its buffer with a copy, then release the copy."""
+        n = 256
+        img = sitk.Image([n, n], sitk.sitkUInt8)
+        img += 5
+        view = make_view(img)
+        copy = sitk.Image(img)
+
+        img[0, 0] = 1
+        del copy
+        gc.collect()
+
+        # Allocations of the same size, which would reuse a freed pixel buffer.
+        fresh = [bytearray(b'\x63') * (n * n) for _ in range(20)]
+
+        assert bytes(view) == b'\x05' * (n * n)
+        del fresh
+
+
+@pytest.mark.skipif(not BUFFER_PROTOCOL_AVAILABLE, reason="Requires Python 3.12+")
+class TestBufferMethod:
+    def test_buffer_method_holds_buffer(self):
+        """The memoryview returned by a direct call keeps its data valid."""
+        img = sitk.Image([8, 8], sitk.sitkUInt8)
+        img += 5
+        mv = img.__buffer__()
+        copy = sitk.Image(img)
+
+        img[0, 0] = 1
+        del copy
+        gc.collect()
+        fresh = [bytearray(b'\x63') * 64 for _ in range(20)]
+
+        assert bytes(mv) == b'\x05' * 64
+        del fresh
+
+    def test_buffer_method_writable_rejected(self):
+        from inspect import BufferFlags
+        img = sitk.Image([8, 8], sitk.sitkUInt8)
+        with pytest.raises(BufferError):
+            img.__buffer__(BufferFlags.WRITABLE)
+
+    @pytest.mark.skipif(not NUMPY_AVAILABLE, reason="Requires NumPy")
+    def test_numpy_view_valid_after_copy_released(self):
+        """The reproducer from issue #2872."""
+        n = 256
+        a = sitk.Image([n, n], sitk.sitkUInt8) + 5
+        view = np.asarray(a)
+        c = sitk.Image(a)
+        a[0, 0] = 1
+        del c
+        gc.collect()
+        fresh = [np.full(n * n, 99, np.uint8) for _ in range(20)]
+
+        assert (view == 5).all()
+        del fresh
