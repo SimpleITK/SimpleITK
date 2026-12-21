@@ -34,3 +34,6 @@
 
 Wrapping/Java/JavaDoc.i              hooks-max-size=2097152
 Wrapping/Python/PythonDocstrings.i   hooks-max-size=2097152
+
+# Keep checksum files byte-identical across OSes (cache key hashing).
+*.sha512         -text

@@ -113,7 +113,6 @@ jobs:
     continue-on-error: ${{ matrix.continue-on-error || false }}
     env:
       COREBINARYDIRECTORY:  "${{ github.workspace }}/bld"
-      ExternalData_OBJECT_STORES: "${{ github.workspace }}/.ExternalData"
       DASHBOARD_BRANCH_DIRECTORY: "${{ github.workspace }}/SimpleITK-dashboard"
       CTEST_SOURCE_DIRECTORY: "${{ github.workspace }}"
       CTEST_CONFIGURATION_TYPE: "${{ matrix.cmake-build-type }}"
@@ -183,7 +182,6 @@ jobs:
           ref: dashboard
       - uses: ./.github/actions/external-data-cache
         with:
-          path: ${{ env.ExternalData_OBJECT_STORES }}
           save: ${{ github.event_name != 'pull_request' }}
       - name: Set up Python 3.11
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0

@@ -196,7 +196,6 @@ jobs:
           ref: dashboard
       - uses: ./.github/actions/external-data-cache
         with:
-          path: ${{ runner.temp }}/.ExternalData
           save: ${{ github.event_name != 'pull_request' }}
       - name: Install R
         if: contains(matrix.ctest-cache, 'WRAP_R')
