@@ -16,6 +16,7 @@
 #
 # ==========================================================================*/
 
+import ctypes
 import math
 import pytest
 import SimpleITK as sitk
@@ -376,52 +377,6 @@ def test_memoryview_readonly():
         mv[0] = 1.0
 
 
-# Test get_weak_memoryview method with different flags
-def test_get_weak_memoryview_default():
-    """Test get_weak_memoryview with default flags"""
-    img = sitk.Image([3, 5, 7], sitk.sitkFloat32)
-    buf = ImageBuffer(img)
-
-    # Call with no arguments (default flags)
-    mv = buf.get_weak_memoryview()
-
-    assert mv.shape == (7, 5, 3)
-    assert mv.format == 'f'
-    assert mv.readonly, "Default should be read-only"
-
-    # Should still work after deleting buf reference
-    # but img must remain alive (weak reference)
-    del buf
-    gc.collect()
-    assert mv.shape == (7, 5, 3)
-
-
-def test_get_weak_memoryview_with_flags():
-    """Test get_weak_memoryview with various buffer protocol flags"""
-    import inspect
-
-    # Only run if BufferFlags is available (Python 3.12+)
-    if not hasattr(inspect, 'BufferFlags'):
-        pytest.skip("BufferFlags not available (requires Python 3.12+)")
-
-    BufferFlags = inspect.BufferFlags
-    img = sitk.Image([4, 6], sitk.sitkInt32)
-
-    # Test with FULL_RO (full read-only)
-    buf = ImageBuffer(img)
-    mv = buf.get_weak_memoryview(BufferFlags.FULL_RO)
-    assert mv.readonly
-    assert mv.shape == (6, 4)
-    assert mv.format == 'i'
-
-    # Test with RECORDS (structured data)
-    buf = ImageBuffer(img)
-    mv = buf.get_weak_memoryview(BufferFlags.RECORDS_RO)
-    assert mv.readonly
-    assert mv.shape == (6, 4)
-    assert mv.format == 'i'
-
-
 # Request flags from CPython's buffer header (inspect.BufferFlags requires Python 3.12).
 PYBUF_SIMPLE = 0x00
 PYBUF_FORMAT = 0x04
@@ -429,6 +384,31 @@ PYBUF_ND = 0x08
 PYBUF_STRIDES = 0x10 | PYBUF_ND
 PYBUF_C_CONTIGUOUS = 0x20 | PYBUF_STRIDES
 PYBUF_INDIRECT = 0x100 | PYBUF_STRIDES
+
+
+class _PyBuffer(ctypes.Structure):
+    """Layout of CPython's Py_buffer, which is part of the stable ABI."""
+    _fields_ = [
+        ("buf", ctypes.c_void_p),
+        ("obj", ctypes.c_void_p),
+        ("len", ctypes.c_ssize_t),
+        ("itemsize", ctypes.c_ssize_t),
+        ("readonly", ctypes.c_int),
+        ("ndim", ctypes.c_int),
+        ("format", ctypes.c_char_p),
+        ("shape", ctypes.POINTER(ctypes.c_ssize_t)),
+        ("strides", ctypes.POINTER(ctypes.c_ssize_t)),
+        ("suboffsets", ctypes.POINTER(ctypes.c_ssize_t)),
+        ("internal", ctypes.c_void_p),
+    ]
+
+
+_PyObject_GetBuffer = ctypes.pythonapi.PyObject_GetBuffer
+_PyObject_GetBuffer.argtypes = [ctypes.py_object, ctypes.POINTER(_PyBuffer), ctypes.c_int]
+_PyObject_GetBuffer.restype = ctypes.c_int
+_PyBuffer_Release = ctypes.pythonapi.PyBuffer_Release
+_PyBuffer_Release.argtypes = [ctypes.POINTER(_PyBuffer)]
+_PyBuffer_Release.restype = None
 
 
 @pytest.mark.parametrize("flags", [
@@ -448,11 +428,12 @@ PYBUF_INDIRECT = 0x100 | PYBUF_STRIDES
     ([3, 5, 7], sitk.sitkFloat32, 1, 'f'),
     ([4, 6], sitk.sitkVectorFloat32, 3, 'f'),
 ], ids=["int32_2d", "float32_3d", "vector_float32_2d"])
-def test_get_weak_memoryview_request_flags(flags, size, pixel_type, num_components, fmt):
-    """Every supported request yields a self-consistent memoryview of the pixel data.
+def test_getbuffer_request_flags(flags, size, pixel_type, num_components, fmt):
+    """Every supported request to the ImageBuffer's getbuffer yields a consistent Py_buffer.
 
-    A shape is only exported for ND requests, and a memoryview needs the pixel format
-    to describe shaped data. Requests without a shape are one dimensional.
+    The buffer is requested through the C API, as a C extension consumer would. A shape is
+    only exported for ND requests, strides only for STRIDES requests, and the format only
+    for FORMAT requests. Requests without a shape are one dimensional.
     """
     import itertools
     import struct
@@ -475,125 +456,36 @@ def test_get_weak_memoryview_request_flags(flags, size, pixel_type, num_componen
     itemsize = struct.calcsize(fmt)
     expected_bytes = struct.pack(f"={len(expected)}{fmt}", *expected)
 
-    mv = ImageBuffer(img).get_weak_memoryview(flags)
+    view = _PyBuffer()
+    _PyObject_GetBuffer(ImageBuffer(img), ctypes.byref(view), flags)
+    try:
+        assert view.readonly
+        assert view.len == len(expected_bytes)
+        assert view.itemsize == itemsize
+        assert ctypes.string_at(view.buf, view.len) == expected_bytes
+        assert not view.suboffsets
 
-    assert mv.readonly
-    assert mv.nbytes == len(expected_bytes)
-    assert mv.tobytes() == expected_bytes
+        if flags & PYBUF_FORMAT:
+            assert view.format == fmt.encode()
+        else:
+            assert view.format is None
 
-    if flags & PYBUF_ND == PYBUF_ND:
-        shape = tuple(reversed(size)) + ((num_components,) if is_vector else ())
-        assert mv.shape == shape
-        assert mv.strides == calculate_expected_strides(tuple(size), itemsize,
-                                                        num_components if is_vector else None)
-        assert (mv.itemsize, mv.format) == (itemsize, fmt)
-        assert mv[(0,) * len(shape)] == expected[0]
-        assert mv[tuple(s - 1 for s in shape)] == expected[-1]
-    elif flags & PYBUF_FORMAT:
-        assert (mv.shape, mv.strides) == ((len(expected),), (itemsize,))
-        assert (mv.itemsize, mv.format) == (itemsize, fmt)
-        assert mv.tolist() == expected
-    else:
-        assert (mv.shape, mv.strides) == ((len(expected_bytes),), (1,))
-        assert (mv.itemsize, mv.format) == (1, 'B')
-
-
-def test_get_weak_memoryview_readonly_enforcement():
-    """Test that get_weak_memoryview always returns read-only memoryview"""
-    img = sitk.Image([3, 5], sitk.sitkFloat64)
-    buf = ImageBuffer(img)
-
-    mv = buf.get_weak_memoryview()
-
-    assert mv.readonly, "get_weak_memoryview should always return read-only"
-
-    # Verify write attempts fail
-    with pytest.raises(TypeError, match="cannot modify read-only memory"):
-        mv[0, 0] = 99.0
-
-
-def test_get_weak_memoryview_no_strong_reference():
-    """Test that get_weak_memoryview does NOT keep strong reference to image"""
-    img = sitk.Image([3, 5], sitk.sitkFloat32)
-    initial_refcount = sys.getrefcount(img)
-
-    buf = ImageBuffer(img)
-    buf_refcount = sys.getrefcount(img)
-
-    # ImageBuffer holds a reference
-    assert buf_refcount > initial_refcount
-
-    # get_weak_memoryview should not increase reference count beyond the buffer's reference
-    mv = buf.get_weak_memoryview()
-    mv_refcount = sys.getrefcount(img)
-
-    # The memoryview itself doesn't hold an additional strong reference to img
-    # (it may hold a reference to buf, but that's implementation-dependent)
-    # What matters is that deleting the buf and img leaves mv in a dangerous state
-
-    # Keep img alive, delete buf
-    del buf
-    gc.collect()
-
-    # memoryview should still work while img is alive
-    assert mv.shape == (5, 3)
-
-    # Now delete img - this demonstrates the "weak" nature
-    # The memoryview will have a dangling pointer (undefined behavior if accessed)
-    img_id = id(img)
-    del img
-    gc.collect()
-
-    # We can't safely test accessing mv here as it would be undefined behavior
-    # The test just demonstrates that the references are properly released
-    # In a real scenario, accessing mv after img deletion would likely segfault
-
-
-def test_get_weak_memoryview_multiple_calls():
-    """Test multiple calls to get_weak_memoryview from same ImageBuffer"""
-    img = sitk.Image([3, 5, 7], sitk.sitkUInt16)
-    buf = ImageBuffer(img)
-
-    # Create multiple weak memoryviews
-    mv1 = buf.get_weak_memoryview()
-    mv2 = buf.get_weak_memoryview()
-    mv3 = buf.get_weak_memoryview()
-
-    # All should have same properties
-    assert mv1.shape == mv2.shape == mv3.shape == (7, 5, 3)
-    assert mv1.format == mv2.format == mv3.format == 'H'
-    assert all(mv.readonly for mv in [mv1, mv2, mv3])
-
-    # They may or may not be the same object (implementation-dependent)
-    # but they should all work correctly
-    assert mv1.nbytes == mv2.nbytes == mv3.nbytes
-
-
-def test_get_weak_memoryview_vector_image():
-    """Test get_weak_memoryview with vector pixel types"""
-    img = sitk.Image([4, 6], sitk.sitkVectorFloat32, 3)
-    buf = ImageBuffer(img)
-
-    mv = buf.get_weak_memoryview()
-
-    # Shape should be (y, x, components) = (6, 4, 3)
-    assert mv.shape == (6, 4, 3)
-    assert mv.format == 'f'
-    assert mv.readonly
-    assert mv.ndim == 3
-
-
-def test_get_weak_memoryview_complex_image():
-    """Test get_weak_memoryview with complex pixel types"""
-    img = sitk.Image([3, 5], sitk.sitkComplexFloat64)
-    buf = ImageBuffer(img)
-
-    mv = buf.get_weak_memoryview()
-
-    assert mv.shape == (5, 3)
-    assert mv.format == 'Zd'  # Complex double
-    assert mv.readonly
-    assert mv.itemsize == 16  # 2 * 8 bytes
+        if flags & PYBUF_ND == PYBUF_ND:
+            shape = tuple(reversed(size)) + ((num_components,) if is_vector else ())
+            assert view.ndim == len(shape)
+            assert tuple(view.shape[i] for i in range(view.ndim)) == shape
+            if flags & PYBUF_STRIDES == PYBUF_STRIDES:
+                expected_strides = calculate_expected_strides(tuple(size), itemsize,
+                                                              num_components if is_vector else None)
+                assert tuple(view.strides[i] for i in range(view.ndim)) == expected_strides
+            else:
+                assert not view.strides
+        else:
+            assert view.ndim == 1
+            assert not view.shape
+            assert not view.strides
+    finally:
+        _PyBuffer_Release(ctypes.byref(view))
 
 
 # Test multiple buffers from same image
