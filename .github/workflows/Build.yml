@@ -106,15 +106,12 @@ jobs:
               ITK_USE_BUILD_DIR:BOOL=ON
               CMAKE_C_COMPILER_LAUNCHER:STRING=ccache
               CMAKE_CXX_COMPILER_LAUNCHER:STRING=ccache
-          - os: macos-15
-            name: macos-x86_64-python-r
+          - os: macos-15-intel
+            name: macos-15-intel-python
             cmake-build-type: "Release"
             cmake-generator: "Ninja"
-            cmake_osx_architectures: "x86_64"
-            r_version: "4.4"
             use-ccache: true
             ctest-cache: |
-              WRAP_R:BOOL=ON
               WRAP_PYTHON:BOOL=ON
               WRAP_CSHARP:BOOL=OFF
               CMAKE_C_COMPILER_LAUNCHER:STRING=ccache
@@ -163,6 +160,15 @@ jobs:
         if [[ "${{ matrix.use-ccache }}" == "true" ]]; then
           if [[ "${{ runner.os }}" == "Linux" ]]; then
             sudo apt-get install -y ccache
+          elif [[ "${{ runner.os }}" == "macOS" && "${{ runner.arch }}" == "X64" ]]; then
+            # Homebrew no longer supports Intel macOS; use the official universal binary.
+            ccache_version="4.14.4"
+            ccache_name="ccache-${ccache_version}-darwin"
+            curl -fsSL --retry 5 --retry-all-errors -o "${RUNNER_TEMP}/${ccache_name}.tar.gz" \
+              "https://github.com/ccache/ccache/releases/download/v${ccache_version}/${ccache_name}.tar.gz"
+            echo "de1429cbcd37d761c5b01153aa99f6f7df7b9a6796d0bd6661bea72782954c72  ${RUNNER_TEMP}/${ccache_name}.tar.gz" | shasum -a 256 -c -
+            tar -xzf "${RUNNER_TEMP}/${ccache_name}.tar.gz" -C "${RUNNER_TEMP}"
+            sudo install -m 755 "${RUNNER_TEMP}/${ccache_name}/ccache" /usr/local/bin/ccache
           elif [[ "${{ runner.os }}" == "macOS" ]]; then
             brew install ccache
           fi
