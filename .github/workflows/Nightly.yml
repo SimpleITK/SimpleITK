@@ -99,7 +99,6 @@ jobs:
           ref: dashboard
       - uses: ./.github/actions/external-data-cache
         with:
-          path: ${{ runner.temp }}/.ExternalData
           save: ${{ github.event_name != 'pull_request' }}
       - name: Set up Python 3.11
         uses: actions/setup-python@v7
