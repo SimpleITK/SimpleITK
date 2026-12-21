@@ -43,6 +43,13 @@ if(WRAP_CSHARP)
 endif()
 
 #
+# modern .NET SWIG configuration (independent of, and parallel to, CSharp)
+#
+if(WRAP_DOTNET)
+  add_subdirectory(dotnet)
+endif()
+
+#
 # TCL SWIG configuration
 #
 if(WRAP_TCL)

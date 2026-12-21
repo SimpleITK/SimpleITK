@@ -246,6 +246,11 @@ jobs:
         with:
           continue-on-error: true
           cmake_osx_architectures: ${{ matrix.cmake_osx_architectures || '' }}
+      - name: Package DotNet
+        uses: ./.github/actions/package_dotnet
+        with:
+          continue-on-error: true
+          cmake_osx_architectures: ${{ matrix.cmake_osx_architectures || '' }}
       - name: Package Java
         # Windows ARM64 JDK availability on the runner image is unverified; not yet wired up for ARM64.
         if: ${{ !matrix.cmake_osx_architectures && matrix.os != 'windows-11-vs2026-arm' }}
@@ -282,6 +287,86 @@ jobs:
             ${{ github.workspace }}/artifacts/*.whl
             ${{ github.workspace }}/artifacts/*.zip
             ${{ github.workspace }}/artifacts/*.gz
+
+  combine-dotnet-nuget:
+    if: github.repository == 'SimpleITK/SimpleITK'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          pattern: artifacts-*
+          path: ${{ github.workspace }}/downloaded-artifacts
+      - name: Combine per-RID DotNet zips into a single NuGet package
+        shell: bash
+        run: |
+          set -ex
+          STAGE_DIR="${{ github.workspace }}/nuget-stage"
+          EXTRACT_DIR="${{ runner.temp }}/dotnet-extract"
+          rm -rf "${STAGE_DIR}" "${EXTRACT_DIR}"
+          mkdir -p "${STAGE_DIR}" "${EXTRACT_DIR}"
+
+          mapfile -t zips < <(find "${{ github.workspace }}/downloaded-artifacts" -name "SimpleITK-*-DotNet-*.zip")
+          if [ "${#zips[@]}" -eq 0 ]; then
+            echo "No DotNet packages found to combine, skipping."
+            exit 0
+          fi
+
+          for z in "${zips[@]}"; do
+            echo "Extracting ${z}"
+            unzip -o -q "${z}" -d "${EXTRACT_DIR}"
+          done
+          # each zip contains a single top-level "SimpleITK-<ver>-DotNet-<rid>" directory;
+          # "lib/<tfm>" is identical across RIDs, "runtimes/<rid>/native" is RID-specific
+          mkdir -p "${STAGE_DIR}/lib" "${STAGE_DIR}/runtimes"
+          for d in "${EXTRACT_DIR}"/*/; do
+            [ -d "${d}lib" ] && rsync -a "${d}lib/" "${STAGE_DIR}/lib/"
+            [ -d "${d}runtimes" ] && rsync -a "${d}runtimes/" "${STAGE_DIR}/runtimes/"
+          done
+
+          echo "== staged content =="
+          find "${STAGE_DIR}" -type f
+
+          VERSION=$(git describe --tags --match "v*" --abbrev=0 2>/dev/null | sed 's/^v//' || echo "0.0.0")
+
+          cat > "${STAGE_DIR}/SimpleITK.pack.csproj" << EOF
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <TargetFramework>net8.0</TargetFramework>
+              <IsPackable>true</IsPackable>
+              <IncludeBuildOutput>false</IncludeBuildOutput>
+              <NoBuild>true</NoBuild>
+              <NoWarn>NU5128</NoWarn>
+              <PackageId>SimpleITK</PackageId>
+              <PackageVersion>${VERSION}</PackageVersion>
+              <Authors>Insight Software Consortium</Authors>
+              <Description>SimpleITK is a simplified, open-source interface to the Insight Toolkit (ITK) for image analysis.</Description>
+              <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+              <PackageProjectUrl>https://simpleitk.org</PackageProjectUrl>
+              <RepositoryUrl>https://github.com/SimpleITK/SimpleITK</RepositoryUrl>
+            </PropertyGroup>
+            <ItemGroup>
+              <None Include="lib/**/*.dll" Pack="true" PackagePath="lib/%(RecursiveDir)" />
+              <None Include="runtimes/**" Pack="true" PackagePath="runtimes/%(RecursiveDir)" />
+            </ItemGroup>
+          </Project>
+          EOF
+
+          ( cd "${STAGE_DIR}" && dotnet pack SimpleITK.pack.csproj -o "${{ github.workspace }}/artifacts" )
+      - name: Upload NuGet package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: artifacts-dotnet-nuget
+          path: ${{ github.workspace }}/artifacts/*.nupkg
+
   doxygen:
     runs-on: ubuntu-latest
     steps:

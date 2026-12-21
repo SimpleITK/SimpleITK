@@ -507,3 +507,4 @@ ExternalData_Expand_Arguments(
 add_subdirectory(R)
 add_subdirectory(Java)
 add_subdirectory(CSharp)
+add_subdirectory(dotnet)
