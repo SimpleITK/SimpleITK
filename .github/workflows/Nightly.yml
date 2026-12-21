@@ -63,6 +63,8 @@ jobs:
           - os: codebuild-SimpleITK-${{ github.run_id }}-${{ github.run_attempt }}-ubuntu-7.0-xlarge
             name: coverage
             cmake-build-type: "RelWithDebInfo"
+            # -O0 --coverage compiles are memory hungry; 36 jobs exhaust RAM.
+            cmake-build-parallel-level: "24"
             ctest-cache: |
               CMAKE_CXX_FLAGS:STRING=-g -O0 --coverage
               CMAKE_C_FLAGS:STRING=-g -O0 --coverage
@@ -76,6 +78,7 @@ jobs:
           - os: codebuild-SimpleITK-${{ github.run_id }}-${{ github.run_attempt }}-ubuntu-7.0-xlarge
             name: valgrind
             cmake-build-type: "RelWithDebInfo"
+            cmake-build-parallel-level: "36"
             apt-get-dependencies: "valgrind"
             ctest-test-timeout: 10000
             ctest-extra-args: |
@@ -124,7 +127,7 @@ jobs:
           ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS: 2
           CTEST_CONFIGURATION_TYPE: ${{ matrix.cmake-build-type }}
           CTEST_CMAKE_GENERATOR: "Ninja"
-          CMAKE_BUILD_PARALLEL_LEVEL: "36"
+          CMAKE_BUILD_PARALLEL_LEVEL: ${{ matrix.cmake-build-parallel-level }}
           CTEST_OUTPUT_ON_FAILURE: 1
           CTEST_TEST_TIMEOUT: ${{ matrix.ctest-test-timeout }}
           CTEST_CACHE: |
