@@ -54,7 +54,7 @@ jobs:
       - name: Build ${{ matrix.dockerfile }}
         shell: bash
         env:
-          PYTHON_VERSIONS: "cp310-cp310 cp314-cp314t cp315-cp315t"
+          PYTHON_VERSIONS: "cp314-cp314t cp315-cp315t"
           BUILD_CSHARP: ${{ matrix.build_csharp }}
           BUILD_JAVA: ${{ matrix.build_java }}
           BUILD_PYTHON_LIMITED_API: 1
@@ -258,14 +258,6 @@ jobs:
         with:
           python-version: 3.11
           use_limited_api: true
-          cmake_osx_architectures: ${{ matrix.cmake_osx_architectures || '' }}
-          VCVAR_OPTIONS: ${{ matrix.vcvar-options || 'amd64 -vcvars_ver=14.2' }}
-      - name: Package Python 3.10
-        # actions/setup-python never published a 3.10 build for win32/arm64; only 3.11+ is available there.
-        if: matrix.os != 'windows-11-vs2026-arm'
-        uses: ./.github/actions/package_python
-        with:
-          python-version: "3.10"
           cmake_osx_architectures: ${{ matrix.cmake_osx_architectures || '' }}
           VCVAR_OPTIONS: ${{ matrix.vcvar-options || 'amd64 -vcvars_ver=14.2' }}
       - name: Package Python 3.14t
