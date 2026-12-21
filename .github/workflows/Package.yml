@@ -177,8 +177,6 @@ jobs:
           path: SimpleITK-dashboard
           ref: dashboard
       - uses: ./.github/actions/external-data-cache
-        with:
-          save: ${{ github.event_name != 'pull_request' }}
       - name: Set up Python 3.11
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         id: cpy

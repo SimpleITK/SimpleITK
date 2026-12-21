@@ -1,0 +1,61 @@
+name: Populate ExternalData Cache
+
+# The only writer of the "external-data-v3-<hash of content links>" cache
+# entry; every other workflow restores it and never saves. Jobs that each save
+# a store holding only the data they happened to use race for the same
+# immutable key, and the first to finish leaves everyone with a partial cache.
+#
+# Keep the key and path identical to .github/actions/external-data-cache.
+#
+# The prefetch script exits non-zero unless every content link in the tree is
+# present and hash-verified, so a partial store is never saved.
+on:
+  push:
+    branches: ['main', 'release']
+    paths:
+      - '**/*.sha512'
+      - '.github/workflows/PopulateExternalData.yml'
+      - '.github/actions/external-data-cache/**'
+      - 'Utilities/Maintenance/PrefetchContentLinks.py'
+  schedule:
+    # Weekly: retries a failed populate and recreates an evicted entry.
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: external-data-populate
+  # A cancelled run saves nothing, but let an in-flight run finish so a burst
+  # of pushes still produces a cache for the last one.
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  populate:
+    name: Populate shared ExternalData cache
+    if: github.repository == 'SimpleITK/SimpleITK'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 1
+      - name: Restore ExternalData object store
+        id: restore
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        with:
+          path: .ExternalData
+          key: external-data-v3-${{ hashFiles('**/*.sha512') }}
+          enableCrossOsArchive: true
+          lookup-only: true
+      - name: Fetch and verify every content link
+        if: steps.restore.outputs.cache-hit != 'true'
+        run: python3 Utilities/Maintenance/PrefetchContentLinks.py --store .ExternalData
+      - name: Save ExternalData object store
+        if: steps.restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        with:
+          path: .ExternalData
+          key: external-data-v3-${{ hashFiles('**/*.sha512') }}
+          enableCrossOsArchive: true

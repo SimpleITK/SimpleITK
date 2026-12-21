@@ -195,8 +195,6 @@ jobs:
           path: SimpleITK-dashboard
           ref: dashboard
       - uses: ./.github/actions/external-data-cache
-        with:
-          save: ${{ github.event_name != 'pull_request' }}
       - name: Install R
         if: contains(matrix.ctest-cache, 'WRAP_R')
         uses: r-lib/actions/setup-r@v2

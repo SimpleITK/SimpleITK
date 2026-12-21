@@ -142,8 +142,6 @@ jobs:
       with:
         r-version: ${{ matrix.r-version || env.DEFAULT_R_VERSION }}
     - uses: ./.github/actions/external-data-cache
-      with:
-        save: ${{ github.event_name != 'pull_request' }}
     - name: Set up Python ${{ matrix.python-version || env.DEFAULT_PYTHON_VERSION }}
       uses: actions/setup-python@v7
       id: cpy

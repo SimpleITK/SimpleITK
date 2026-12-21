@@ -1,11 +1,9 @@
 name: 'External Data Cache'
-description: 'Restore (and optionally save) the CMake ExternalData object store cache'
-inputs:
-  save:
-    description: 'Whether to save the cache after the job (set to false for PRs)'
-    required: false
-    default: 'true'
+description: 'Restore the CMake ExternalData object store cache populated by PopulateExternalData.yml'
 
+# Restore-only: PopulateExternalData.yml is the single writer of this entry.
+# Keep the key and path identical to that workflow.
+#
 # actions/cache derives the cache version from the literal "path" input and the
 # compression method, so a cross-OS shared cache needs an identical relative
 # path (not an absolute, runner-specific one) and identical compression.
@@ -20,15 +18,6 @@ runs:
           echo "::warning title=External data cache::zstd not found; actions/cache will fall back to gzip and will not share the cache with zstd runners."
         fi
     - uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
-      if: inputs.save != 'true'
-      with:
-        path: .ExternalData
-        key: external-data-v3-${{ hashFiles('**/*.sha512') }}
-        enableCrossOsArchive: true
-        restore-keys: |
-          external-data-v3-
-    - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
-      if: inputs.save == 'true'
       with:
         path: .ExternalData
         key: external-data-v3-${{ hashFiles('**/*.sha512') }}
