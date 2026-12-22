@@ -32,6 +32,7 @@ Examples
   link_ImageRegistrationMethodBSpline3_docs
   link_ImageRegistrationMethodDisplacement1_docs
   link_ImageRegistrationMethodExhaustive_docs
+  link_SyNImageRegistrationMethod_docs
   link_LandmarkRegistration_docs
   link_ITKIntegration_docs
   link_N4BiasFieldCorrection_docs
