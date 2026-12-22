@@ -259,6 +259,8 @@ order of operations in each registration run. To eliminate multithreading variab
 via the `SetGlobalDefaultNumberOfThreads <https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ProcessObject.html#a305b43330f9feb26325eadfc30695bd9>`_ method. From a practical standpoint, in the tradeoff between full reproducibility and computational efficiency with minor
 variability in results, computational efficiency is most often more important.
 
+.. _lbl_symmetric_normalization:
+
 SyNImageRegistrationMethod
 ..........................
 
@@ -295,16 +297,8 @@ left to the caller.
 to the moving image domain with its inverse field set. A rigid or affine
 stage from the ImageRegistrationMethod is passed via
 ``SetMovingInitialTransform``, and the complete mapping is the composite of
-the two:
-
-.. code-block:: python
-
-   S = sitk.SyNImageRegistrationMethod()
-   S.SetMetricAsANTSNeighborhoodCorrelation(4)
-   S.SetMovingInitialTransform(affine)
-   deformable = S.Execute(fixed, moving)
-   composite = sitk.CompositeTransform([affine, deformable])
-   warped = sitk.Resample(moving, fixed, composite, sitk.sitkLinear, 0.0)
+the two. The example :ref:`lbl_symmetric_normalization_example` runs both
+stages in C++ and Python.
 
 Progress can be observed with ``sitkIterationEvent`` and
 ``sitkMultiResolutionIterationEvent`` callbacks reading ``GetCurrentLevel``,
