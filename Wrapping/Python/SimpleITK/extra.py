@@ -145,6 +145,57 @@ def Resample(
     return _r_image(image1, *args, **kwargs)
 
 
+def InvertDisplacementField(
+    displacementField: Image,
+    *args,
+    inverseFieldInitialEstimate: Optional[Image] = None,
+    **kwargs,
+) -> Image:
+    """
+    InvertDisplacementField(Image displacementField,
+                            uint32_t maximumNumberOfIterations=10,
+                            double maxErrorToleranceThreshold=0.1,
+                            double meanErrorToleranceThreshold=0.001,
+                            bool enforceBoundaryCondition=True) -> Image
+
+    InvertDisplacementField(Image displacementField,
+                            Image inverseFieldInitialEstimate,
+                            uint32_t maximumNumberOfIterations=10,
+                            double maxErrorToleranceThreshold=0.1,
+                            double meanErrorToleranceThreshold=0.001,
+                            bool enforceBoundaryCondition=True) -> Image
+
+    itk::simple::InvertDisplacementFieldImageFilter procedural interface.
+
+    Supports positional and keyword arguments for both overloads, including
+    the optional initial estimate of the inverse field.
+    """
+
+    def _invert(
+        maximumNumberOfIterations=10,
+        maxErrorToleranceThreshold=0.1,
+        meanErrorToleranceThreshold=0.001,
+        enforceBoundaryCondition=True,
+    ):
+        f = InvertDisplacementFieldImageFilter()
+        f.SetMaximumNumberOfIterations(maximumNumberOfIterations)
+        f.SetMaxErrorToleranceThreshold(maxErrorToleranceThreshold)
+        f.SetMeanErrorToleranceThreshold(meanErrorToleranceThreshold)
+        f.SetEnforceBoundaryCondition(enforceBoundaryCondition)
+        if inverseFieldInitialEstimate is None:
+            return f.Execute(displacementField)
+        return f.Execute(displacementField, inverseFieldInitialEstimate)
+
+    if args and isinstance(args[0], Image):
+        if inverseFieldInitialEstimate is not None:
+            raise TypeError(
+                "multiple values for argument 'inverseFieldInitialEstimate'"
+            )
+        inverseFieldInitialEstimate, args = args[0], args[1:]
+
+    return _invert(*args, **kwargs)
+
+
 HAVE_NUMPY = True
 try:
     import numpy
@@ -483,6 +534,7 @@ def DiscreteGaussian(
 __all__ = [
     "MinimumMaximum",
     "Resample",
+    "InvertDisplacementField",
     "GetArrayViewFromImage",
     "GetArrayFromImage",
     "GetImageFromArray",

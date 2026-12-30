@@ -151,6 +151,68 @@ def test_procedure_resample():
         sitk.Resample(img, tx, wrong_keyword5=img)
     assert "unexpected keyword argument" in str(excinfo.value)
 
+
+@pytest.mark.parametrize("with_initial_estimate", [False, True])
+def test_procedure_invert_displacement_field(with_initial_estimate):
+    """Both procedural overloads accept the documented keyword arguments."""
+    x = sitk.GaussianSource(
+        sitk.sitkFloat64, [9, 8], sigma=[2, 2], mean=[4, 3], scale=0.3
+    )
+    field = sitk.Compose(x, x * -0.5)
+    initial = sitk.Compose(x * -0.75, x * 0.375)
+    extra_images = (initial,) if with_initial_estimate else ()
+
+    inverse_filter = sitk.InvertDisplacementFieldImageFilter()
+    expected = inverse_filter.Execute(field, *extra_images)
+    actual = sitk.InvertDisplacementField(field, *extra_images)
+    assert sitk.Hash(actual) == sitk.Hash(expected)
+
+    inverse_filter.SetMaximumNumberOfIterations(3)
+    inverse_filter.SetMaxErrorToleranceThreshold(0.02)
+    inverse_filter.SetMeanErrorToleranceThreshold(0.005)
+    inverse_filter.SetEnforceBoundaryCondition(False)
+    expected_hash = sitk.Hash(inverse_filter.Execute(field, *extra_images))
+
+    # Existing positional overloads must retain their original behavior.
+    actual = sitk.InvertDisplacementField(field, *extra_images, 3, 0.02, 0.005, False)
+    assert sitk.Hash(actual) == expected_hash
+
+    options = dict(
+        maximumNumberOfIterations=3,
+        maxErrorToleranceThreshold=0.02,
+        meanErrorToleranceThreshold=0.005,
+        enforceBoundaryCondition=False,
+    )
+    actual = sitk.InvertDisplacementField(field, *extra_images, **options)
+    assert sitk.Hash(actual) == expected_hash
+    if not with_initial_estimate:
+        actual = sitk.InvertDisplacementField(displacementField=field, **options)
+        assert sitk.Hash(actual) == expected_hash
+
+    actual = sitk.InvertDisplacementField(
+        field,
+        *extra_images,
+        3,
+        maxErrorToleranceThreshold=0.02,
+        meanErrorToleranceThreshold=0.005,
+        enforceBoundaryCondition=False,
+    )
+    assert sitk.Hash(actual) == expected_hash
+
+    if with_initial_estimate:
+        actual = sitk.InvertDisplacementField(
+            field, inverseFieldInitialEstimate=initial, **options
+        )
+        assert sitk.Hash(actual) == expected_hash
+        with pytest.raises(TypeError, match="multiple values"):
+            sitk.InvertDisplacementField(
+                field, initial, inverseFieldInitialEstimate=initial
+            )
+
+    with pytest.raises(TypeError, match="unexpected keyword argument"):
+        sitk.InvertDisplacementField(field, unexpected=True)
+
+
 def test_paste_filter():
     """Test the paste filter"""
     img1 = sitk.GaborSource(sitk.sitkFloat32, [64, 64, 64], frequency=0.05)
