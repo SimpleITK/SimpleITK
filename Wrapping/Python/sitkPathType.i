@@ -131,23 +131,35 @@ struct SWIG_sitk_PathType_IteratorProtocol {
 //}
 
 
-%typemap(in, fragement="SWIG_sitk_PathType", fragment="<type_traits>") const std::vector<itk::simple::PathType> &(std::vector<itk::simple::PathType> temp_path, int res) {
- if (SWIG_sitk_PathType_IteratorProtocol::check($input))
- {
-  SWIG_sitk_PathType_IteratorProtocol::assign($input, &temp_path);
-  $1 = &temp_path;
-  res = SWIG_OK;
- } else {
-  std::vector<std::string> * ptr = nullptr;
-  res = swig::asptr($input, &ptr);
-  if (!SWIG_IsOK(res))
-  {
-    %argument_fail(res, "$type", $symname, $argnum);
+%typemap(typecheck, precedence=SWIG_TYPECHECK_VECTOR, fragment="SWIG_sitk_PathType") const std::vector<itk::simple::PathType> & {
+  $1 = PyIter_Check($input) || PySequence_Check($input) || PyObject_HasAttrString($input, "__iter__");
+  if (!$1) {
+    $1 = swig::check<std::vector<std::string>>($input);
   }
-  $1 = ptr;
-  if (SWIG_IsNewObj(res))
-  {
-    delete ptr;
+}
+
+%typemap(in, fragment="SWIG_sitk_PathType", fragment="<type_traits>") const std::vector<itk::simple::PathType> &(std::vector<itk::simple::PathType> temp_path, int res = SWIG_OK) {
+  swig::SwigVar_PyObject iter = PyObject_GetIter($input);
+  if (iter) {
+    swig::SwigVar_PyObject paths = PySequence_Tuple(iter);
+    if (!paths) {
+      SWIG_fail;
+    }
+    if (!SWIG_sitk_PathType_IteratorProtocol::check(paths)) {
+      %argument_fail(SWIG_TypeError, "$type", $symname, $argnum);
+    }
+    SWIG_sitk_PathType_IteratorProtocol::assign(paths, &temp_path);
+    $1 = &temp_path;
+  } else {
+    if (!PyErr_ExceptionMatches(PyExc_TypeError)) {
+      SWIG_fail;
+    }
+    PyErr_Clear();
+    std::vector<std::string> * ptr = nullptr;
+    res = swig::asptr($input, &ptr);
+    if (!SWIG_IsOK(res)) {
+      %argument_fail(res, "$type", $symname, $argnum);
+    }
+    $1 = ptr;
   }
- }
 }
