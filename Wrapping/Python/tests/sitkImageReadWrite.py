@@ -222,3 +222,67 @@ def test_read_write_types(test_dir, extension, pixel_type):
     fname = test_dir / f"test64.{extension}"
     img = create_test_image(pixel_type)
     verify_read_write(img, fname)
+
+
+@pytest.mark.parametrize("path_type", [str, Path])
+def test_series_path_iterables(test_dir, path_type):
+    paths = [test_dir / f"slice_{i}.png" for i in range(3)]
+    for i, path in enumerate(paths):
+        image = sitk.Image([3, 3], sitk.sitkUInt8)
+        image[0, 0] = i + 1
+        sitk.WriteImage(image, path)
+
+    names = tuple(path_type(path) for path in paths)
+    expected = tuple(str(path) for path in paths)
+    for make_input in (list, tuple, lambda values: (value for value in values)):
+        reader = sitk.ImageSeriesReader()
+        reader.SetFileNames(make_input(names))
+        assert reader.GetFileNames() == expected
+        image = sitk.ReadImage(make_input(names))
+        assert image.GetSize() == (3, 3, 3)
+        assert [image[0, 0, i] for i in range(3)] == [1, 2, 3]
+
+
+def test_series_writer_path_iterable(test_dir):
+    paths = [test_dir / f"output_{i}.png" for i in range(3)]
+    image = sitk.Image([3, 3, 3], sitk.sitkUInt8)
+    writer = sitk.ImageSeriesWriter()
+    class Once:
+        def __init__(self, values):
+            self.values = values
+
+        def __iter__(self):
+            values, self.values = self.values, None
+            if values is None:
+                raise RuntimeError("iterated twice")
+            return iter(values)
+
+    for file_names in ((path for path in paths), Once(paths)):
+        writer.Execute(image, file_names, False, -1)
+        assert all(path.exists() for path in paths)
+
+    names = tuple(str(path) for path in paths)
+    reader = sitk.ImageSeriesReader()
+    reader.SetFileNames(sitk.VectorString(names))
+    assert reader.GetFileNames() == names
+
+
+def test_series_path_iterable_errors():
+    reader = sitk.ImageSeriesReader()
+    with pytest.raises(TypeError):
+        reader.SetFileNames(path for path in ("valid.png", 42))
+
+    def failing_paths():
+        yield "valid.png"
+        raise RuntimeError("iteration failed")
+
+    with pytest.raises(RuntimeError, match="iteration failed"):
+        reader.SetFileNames(failing_paths())
+
+
+    class Broken:
+        def __iter__(self):
+            raise RuntimeError("iter broken")
+
+    with pytest.raises(RuntimeError, match="iter broken"):
+        reader.SetFileNames(Broken())
