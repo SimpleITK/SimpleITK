@@ -400,6 +400,31 @@ def test_bitwise_operators_with_ndarray(op):
     np.testing.assert_array_equal(op(array, image), op(array, values))
 
 
+@pytest.mark.parametrize("op", BITWISE_OPERATORS, ids=lambda op: op.__name__)
+@pytest.mark.parametrize("value", [2.0, 2.5, "2", float("inf")])
+def test_bitwise_operators_reject_non_integer_scalars(op, value):
+    image = sitk.Image([2, 2], sitk.sitkUInt8)
+
+    with pytest.raises(TypeError):
+        op(image, value)
+    with pytest.raises(TypeError):
+        op(value, image)
+
+
+@pytest.mark.parametrize("op", BITWISE_OPERATORS, ids=lambda op: op.__name__)
+def test_bitwise_operators_accept_indexable_scalars(op):
+    class Indexable:
+        def __index__(self):
+            return 3
+
+    image = sitk.Image([2, 2], sitk.sitkUInt8) + 6
+    value = Indexable()
+
+    assert op(image, value)[0, 0] == op(6, 3)
+    assert op(value, image)[0, 0] == op(3, 6)
+    assert_image_equal(op(image, np.int64(3)), op(image, 3))
+
+
 def test_operators_with_unsupported_operand_raise_type_error():
     image = sitk.Image([2, 2], sitk.sitkFloat32)
 

@@ -474,36 +474,36 @@
             if isinstance( other, Image ):
                return And( self, other )
             try:
-               return And( self, int(other) )
+               return And( self, operator.index(other) )
             except (ValueError, TypeError):
                return NotImplemented
         def __rand__( self, other ):
             try:
-               return And( int(other), self )
+               return And( operator.index(other), self )
             except (ValueError, TypeError):
                return NotImplemented
         def __or__( self, other ):
             if isinstance( other, Image ):
                return Or( self, other )
             try:
-               return Or( self, int(other) )
+               return Or( self, operator.index(other) )
             except (ValueError, TypeError):
                return NotImplemented
         def __ror__( self, other ):
             try:
-               return Or( int(other), self )
+               return Or( operator.index(other), self )
             except (ValueError, TypeError):
                return NotImplemented
         def __xor__( self, other ):
             if isinstance( other, Image ):
                return Xor( self, other )
             try:
-               return Xor( self, int(other) )
+               return Xor( self, operator.index(other) )
             except (ValueError, TypeError):
                return NotImplemented
         def __rxor__( self, other ):
             try:
-               return Xor( int(other), self )
+               return Xor( operator.index(other), self )
             except (ValueError, TypeError):
                return NotImplemented
         def __invert__( self ): return BitwiseNot( self )
