@@ -126,6 +126,45 @@ def test_displacement_pickle():
     tx2 = pickle.loads(dump)
 
     _assert_transform_equal(tx, tx2)
+    assert tx2.GetInverseDisplacementField().GetSize() == (0, 0)
+    with pytest.raises(RuntimeError, match="Unable to create inverse"):
+        tx2.GetInverse()
+
+
+@pytest.mark.parametrize("base_wrapped", [False, True])
+def test_displacement_inverse_pickle(base_wrapped):
+    displacement = sitk.Image((5, 5), sitk.sitkVectorFloat64, 2)
+    inverse = sitk.Image((5, 5), sitk.sitkVectorFloat64, 2)
+    for field in (displacement, inverse):
+        field.SetOrigin((-1.0, -1.0))
+        field.SetSpacing((1.5, 1.5))
+    for x in range(5):
+        for y in range(5):
+            displacement[x, y] = (0.25, 0.0)
+            inverse[x, y] = (-0.25, 0.0)
+
+    tx = sitk.DisplacementFieldTransform(displacement)
+    tx.SetInverseDisplacementField(inverse)
+    if base_wrapped:
+        tx = sitk.Transform(tx)
+
+    restored = pickle.loads(pickle.dumps(tx))
+    assert isinstance(restored, sitk.DisplacementFieldTransform)
+    assert restored.GetInverseDisplacementField().GetSize() == (5, 5)
+    assert restored.GetInverseDisplacementField().GetOrigin() == (-1.0, -1.0)
+    assert restored.GetInverseDisplacementField().GetSpacing() == (1.5, 1.5)
+    assert restored.TransformPoint((2, 2)) == pytest.approx((2.25, 2.0))
+    assert restored.GetInverse().TransformPoint((2, 2)) == pytest.approx((1.75, 2.0))
+
+
+def test_displacement_inverse_pickle_without_forward_field():
+    tx = sitk.DisplacementFieldTransform(2)
+    inverse = sitk.Image((5, 5), sitk.sitkVectorFloat64, 2)
+    tx.SetInverseDisplacementField(inverse)
+
+    restored = pickle.loads(pickle.dumps(tx))
+    assert restored.GetDisplacementField().GetSize() == (0, 0)
+    assert restored.GetInverseDisplacementField().GetSize() == (5, 5)
 
 
 def test_affine_pickle():

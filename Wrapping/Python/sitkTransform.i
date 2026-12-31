@@ -52,16 +52,21 @@
           return dc
 
         def __setstate__(self, args):
+          inverse = None
+          if args[0] == 1:
+            inverse = args[1]
+            args = (0,) + args[2:]
+
           if args[0] != 0:
             raise ValueError("Unable to handle SimpleITK.Transform pickle version {0}".args[0])
 
-          if len(args) == 1:
-            return
+          if len(args) != 1:
+            state = namedtuple('state_tuple_0', "version fixed_parameters parameters")(*args)
 
-          state = namedtuple('state_tuple_0', "version fixed_parameters parameters")(*args)
-
-          self.SetFixedParameters(state.fixed_parameters)
-          self.SetParameters(state.parameters)
+            self.SetFixedParameters(state.fixed_parameters)
+            self.SetParameters(state.parameters)
+          if inverse is not None:
+            self.SetInverseDisplacementField(inverse)
 
 
         def __reduce_ex__(self, protocol):
@@ -78,6 +83,9 @@
             else:
                 args = (dis, )
                 S = (version, )
+            inverse = downcasted.GetInverseDisplacementField()
+            if any( s != 0 for s in inverse.GetSize() ):
+                S = (1, inverse) + S[1:]
           elif downcasted.__class__ is BSplineTransform:
             args = (tuple(downcasted.GetCoefficientImages()), downcasted.GetOrder())
             S = (version, )
