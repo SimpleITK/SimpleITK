@@ -24,6 +24,11 @@ sitk_add_pytest_test(
 )
 
 sitk_add_pytest_test(
+  Test.NumpyPixelIndex
+  "${CMAKE_CURRENT_SOURCE_DIR}/sitkNumpyPixelIndexTest.py"
+)
+
+sitk_add_pytest_test(
   Test.ExternalViewer
   "${CMAKE_CURRENT_SOURCE_DIR}/sitkExternalViewerTest.py"
 )
